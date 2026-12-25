@@ -40,3 +40,23 @@ tag.addEventListener('click', () => {
         tag.textContent = '@NaniAgent';
     }, 1500);
 });
+
+
+const loopBtn = document.getElementById('loopBtn');
+let isLooping = false;
+
+loopBtn.addEventListener('click', () => {
+    isLooping = !isLooping; // Меняем состояние с false на true и обратно
+    
+    allAudios.forEach(audio => {
+        audio.loop = isLooping;
+    });
+
+    if (isLooping) {
+        loopBtn.textContent = '🔁 Повтор: Вкл';
+        loopBtn.classList.add('active');
+    } else {
+        loopBtn.textContent = '🔁 Повтор: Выкл';
+        loopBtn.classList.remove('active');
+    }
+});
