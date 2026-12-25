@@ -9,8 +9,14 @@
 <body>
 
     <div class="card">
+        <!-- Блок с двумя фото рядом -->
+        <div class="gallery">
+            <img src="tree.jpg" alt="Новогодняя ёлка" class="cover-img">
+            <img src="photo2.jpg" alt="Аватар" class="cover-img">
+        </div>
+
         <!-- Твой тег -->
-        <h1 class="tag">@NaniAgent</h1>
+        <h1 class="tag" id="authorTag" title="Нажми, чтобы скопировать">@NaniAgent</h1>
         <p class="subtitle">Мои аудиозаписи</p>
 
         <!-- Трек 1 -->
@@ -32,6 +38,11 @@
             </div>
             <audio id="audio2" src="track2.mp3"></audio>
         </div>
+
+        <!-- Подпись внизу (footer) -->
+        <footer class="footer">
+            Сайт был создан Nani 25 дек. 2026 г.
+        </footer>
     </div>
 
     <script src="script.js"></script>
