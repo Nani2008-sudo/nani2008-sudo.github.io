@@ -84,16 +84,42 @@ body {
 
 .progress-bar {
     width: 100%;
-    height: 6px;
-    background-color: #444;
-    border-radius: 3px;
-    overflow: hidden;
+    height: 4px;
+    background-color: #555555;
+    border-radius: 2px;
+    cursor: pointer;
+    position: relative;
+    margin-top: 10px;
+    margin-bottom: 8px;
 }
 
 .progress {
     width: 0%;
     height: 100%;
-    background-color: #00ffcc;
+    background-color: #ffffff; /* Белая полоска, как на фото */
+    border-radius: 2px;
+    position: relative;
+}
+
+/* Белый кружок-ползунок на конце */
+.progress::after {
+    content: '';
+    position: absolute;
+    right: -6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 12px;
+    height: 12px;
+    background-color: #ffffff;
+    border-radius: 50%;
+}
+
+/* Разводит цифры времени по левому и правому краю под полоской */
+.time-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #aaaaaa;
 }
 
 .footer {
