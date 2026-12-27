@@ -21,6 +21,29 @@
 
         <button id="loopBtn" class="loop-btn">🔁 Повтор: Выкл</button>
 
+        <!-- Кнопка открытия видео Мейхана -->
+        <button id="toggleVideoBtn" class="video-toggle-btn">🎬 Мейхана</button>
+
+        <!-- Скрытый мини-видеопроигрыватель -->
+        <div id="videoBox" class="video-box hidden">
+            <video id="meyhanaVideo" src="meyhana.mp4" playsinline></video>
+            
+            <div class="video-controls">
+                <button id="videoPlayBtn" class="play-btn">▶</button>
+                <div class="track-info">
+                    <div class="progress-bar" id="videoProgressBar">
+                        <div class="progress" id="videoProgress"></div>
+                    </div>
+                    <div class="time-row">
+                        <span id="videoCurrentTime">0:00</span>
+                        <span id="videoTotalTime">0:00</span>
+                    </div>
+                </div>
+                <button id="videoLoopBtn" class="video-loop-btn" title="Повтор видео">🔁</button>
+            </div>
+        </div>
+
+
 
         <!-- Трек 1 -->
         <div class="track">

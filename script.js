@@ -158,3 +158,81 @@ if (loopBtn) {
         }
     });
 }
+
+// --- Мини-видеопроигрыватель «Мейхана» ---
+const toggleVideoBtn = document.getElementById('toggleVideoBtn');
+const videoBox = document.getElementById('videoBox');
+const video = document.getElementById('meyhanaVideo');
+const videoPlayBtn = document.getElementById('videoPlayBtn');
+const videoProgressBar = document.getElementById('videoProgressBar');
+const videoProgress = document.getElementById('videoProgress');
+const videoCurrentTime = document.getElementById('videoCurrentTime');
+const videoTotalTime = document.getElementById('videoTotalTime');
+const videoLoopBtn = document.getElementById('videoLoopBtn');
+
+if (toggleVideoBtn && videoBox && video) {
+    // Открытие и закрытие блока с видео
+    toggleVideoBtn.addEventListener('click', () => {
+        videoBox.classList.toggle('hidden');
+        toggleVideoBtn.classList.toggle('active');
+
+        // Если закрыли плеер — ставим видео на паузу
+        if (videoBox.classList.contains('hidden')) {
+            video.pause();
+            videoPlayBtn.textContent = '▶';
+        }
+    });
+
+    // Общая длительность видео
+    video.addEventListener('loadedmetadata', () => {
+        videoTotalTime.textContent = formatTime(video.duration);
+    });
+
+    // Play / Pause видео (и ставим музыку на паузу, чтобы не играли вместе)
+    function toggleVideoPlay() {
+        if (video.paused) {
+            allAudios.forEach(a => a.pause());
+            buttons.forEach(btn => btn.textContent = '▶');
+            video.play();
+            videoPlayBtn.textContent = '⏸';
+        } else {
+            video.pause();
+            videoPlayBtn.textContent = '▶';
+        }
+    }
+
+    videoPlayBtn.addEventListener('click', toggleVideoPlay);
+    video.addEventListener('click', toggleVideoPlay); // Клик по самому видео тоже ставит паузу
+
+    // Обновление шкалы и времени видео
+    video.addEventListener('timeupdate', () => {
+        if (video.duration) {
+            const percent = (video.currentTime / video.duration) * 100;
+            videoProgress.style.width = percent + '%';
+            videoCurrentTime.textContent = formatTime(video.currentTime);
+        }
+    });
+
+    // Перемотка видео по клику на полоску
+    videoProgressBar.addEventListener('click', (e) => {
+        const rect = videoProgressBar.getBoundingClientRect();
+        const clickX = e.clientX - rect.left;
+        const percent = clickX / rect.width;
+        if (video.duration) {
+            video.currentTime = percent * video.duration;
+        }
+    });
+
+    // Кнопка повтора для видео
+    videoLoopBtn.addEventListener('click', () => {
+        video.loop = !video.loop;
+        videoLoopBtn.classList.toggle('active', video.loop);
+    });
+
+    // Сброс иконки при окончании видео (если повтор выключен)
+    video.addEventListener('ended', () => {
+        videoPlayBtn.textContent = '▶';
+        videoProgress.style.width = '0%';
+        videoCurrentTime.textContent = '0:00';
+    });
+}
