@@ -9,42 +9,43 @@
 <body>
 
     <div class="card">
-        <!-- Блок с двумя фото рядом -->
-        <div class="gallery">
-            <img src="tree.jpg" alt="Новогодняя ёлка" class="cover-img">
-            <img src="photo2.jpg" alt="Аватар" class="cover-img">
-        </div>
-
-        <!-- Твой тег -->
-        <h1 class="tag" id="authorTag" title="Нажми, чтобы скопировать">@NaniAgent</h1>
-        <p class="subtitle">Музыка</p>
-
-        <button id="loopBtn" class="loop-btn">🔁 Повтор: Выкл</button>
-
-        <!-- Кнопка открытия видео Мейхана -->
-        <button id="toggleVideoBtn" class="video-toggle-btn">🎬 Мейхана</button>
-
-        <!-- Скрытый мини-видеопроигрыватель -->
-        <div id="videoBox" class="video-box hidden">
-            <video id="meyhanaVideo" src="meyhana.mp4" playsinline></video>
-            
-            <div class="video-controls">
-                <button id="videoPlayBtn" class="play-btn">▶</button>
-                <div class="track-info">
-                    <div class="progress-bar" id="videoProgressBar">
-                        <div class="progress" id="videoProgress"></div>
-                    </div>
-                    <div class="time-row">
-                        <span id="videoCurrentTime">0:00</span>
-                        <span id="videoTotalTime">0:00</span>
-                    </div>
-                </div>
-                <button id="videoLoopBtn" class="video-loop-btn" title="Повтор видео">🔁</button>
+        <!-- Левая колонка (основная на телефоне) -->
+        <div class="left-col">
+            <div class="gallery">
+                <img src="tree.jpg" alt="Новогодняя ёлка" class="cover-img">
+                <img src="photo2.jpg" alt="Аватар" class="cover-img">
             </div>
-        </div>
+
+            <h1 class="tag">@NaniAgent</h1>
+            <p class="subtitle">Музыка</p>
+
+            <div class="top-buttons">
+                <button id="loopBtn" class="loop-btn">🔁 Повтор: Выкл</button>
+                <button id="toggleVideoBtn" class="video-toggle-btn">🎬 Мейхана</button>
+            </div>
+
+            <!-- На телефоне видео открывается здесь, а на ПК переезжает в правую панель -->
+            <div id="videoBox" class="video-box hidden">
+                <video id="meyhanaVideo" src="meyhana.mp4" playsinline></video>
+                
+                <div class="video-controls">
+                    <button id="videoPlayBtn" class="play-btn">▶</button>
+                    <div class="track-info">
+                        <div class="progress-bar" id="videoProgressBar">
+                            <div class="progress" id="videoProgress"></div>
+                        </div>
+                        <div class="time-row">
+                            <span id="videoCurrentTime">0:00</span>
+                            <span id="videoTotalTime">0:00</span>
+                        </div>
+                    </div>
+                    <button id="videoLoopBtn" class="video-loop-btn" title="Повтор видео">🔁</button>
+                    <button id="videoFullBtn" class="video-loop-btn" title="На весь экран">⛶</button>
+                </div>
+            </div>
 
 
-
+        <div class="tracks-list">
         <!-- Трек 1 -->
         <div class="track">
             <button class="play-btn" data-audio="audio1">▶</button>
@@ -185,7 +186,7 @@
             <audio id="audio14" src="track14.mp3"></audio>
         </div>
 
-
+        </div>
 
 
         <!-- Подпись внизу (footer) -->
@@ -193,6 +194,11 @@
             Сайт был создан Nani 25 дек. 2026 г.
         </footer>
     </div>
+
+        <!-- Правая колонка (появляется только на компьютере) -->
+        <div class="right-col" id="pcVideoSlot"></div>
+    </div>
+
 
     <script src="script.js"></script>
 </body>

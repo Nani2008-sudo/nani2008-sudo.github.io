@@ -210,3 +210,79 @@ body {
     color: #121212;
 }
 
+.top-buttons {
+    margin-bottom: 20px;
+}
+
+.top-buttons .loop-btn,
+.top-buttons .video-toggle-btn {
+    margin-bottom: 0;
+}
+
+.right-col {
+    display: none;
+}
+
+/* --- Адаптация под экраны компьютеров и ноутбуков --- */
+@media (min-width: 850px) {
+    body {
+        padding: 30px;
+    }
+
+    .card {
+        width: 820px; /* Занимаем пустое пространство по бокам */
+        display: flex;
+        gap: 30px;
+        align-items: flex-start;
+        text-align: left;
+    }
+
+    .left-col {
+        width: 340px;
+        flex-shrink: 0;
+    }
+
+    .right-col {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        flex-grow: 1;
+        position: sticky; /* Видео остается на экране при прокрутке списка песен */
+        top: 30px;
+    }
+
+    .right-col .video-box {
+        margin-bottom: 0;
+    }
+
+    .right-col .video-box video {
+        max-height: 460px;
+    }
+}
+
+/* Собственный полноэкранный режим для видеоплеера */
+.video-box.fullscreen-mode {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    max-width: none;
+    margin: 0;
+    padding: 20px;
+    box-sizing: border-box;
+    background-color: #000000;
+    border-radius: 0;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.video-box.fullscreen-mode video {
+    max-height: calc(100vh - 100px);
+    width: 100%;
+    object-fit: contain;
+}
+
+
+
