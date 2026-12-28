@@ -21,26 +21,45 @@
 
             <div class="top-buttons">
                 <button id="loopBtn" class="loop-btn">🔁 Повтор: Выкл</button>
-                <button id="toggleVideoBtn" class="video-toggle-btn">🎬 Мейхана</button>
+                <button class="video-toggle-btn" data-target="videoBox1">🎬 Мейхана</button>
+                <button class="video-toggle-btn" data-target="videoBox2">🎬 Автошкалар</button>
             </div>
 
-            <!-- На телефоне видео открывается здесь, а на ПК переезжает в правую панель -->
-            <div id="videoBox" class="video-box hidden">
-                <video id="meyhanaVideo" src="meyhana.mp4" playsinline></video>
-                
+            <!-- Видео 1: Мейхана -->
+            <div id="videoBox1" class="video-box hidden">
+                <video src="meyhana.mp4" playsinline></video>
                 <div class="video-controls">
-                    <button id="videoPlayBtn" class="play-btn">▶</button>
+                    <button class="play-btn video-play-btn">▶</button>
                     <div class="track-info">
-                        <div class="progress-bar" id="videoProgressBar">
-                            <div class="progress" id="videoProgress"></div>
+                        <div class="progress-bar video-progress-bar">
+                            <div class="progress video-progress"></div>
                         </div>
                         <div class="time-row">
-                            <span id="videoCurrentTime">0:00</span>
-                            <span id="videoTotalTime">0:00</span>
+                            <span class="video-current-time">0:00</span>
+                            <span class="video-total-time">0:00</span>
                         </div>
                     </div>
-                    <button id="videoLoopBtn" class="video-loop-btn" title="Повтор видео">🔁</button>
-                    <button id="videoFullBtn" class="video-loop-btn" title="На весь экран">⛶</button>
+                    <button class="video-loop-btn" title="Повтор видео">🔁</button>
+                    <button class="video-full-btn" title="На весь экран">⛶</button>
+                </div>
+            </div>
+
+            <!-- Видео 2: Автошкалар -->
+            <div id="videoBox2" class="video-box hidden">
+                <video src="avtoshkalar.mp4" playsinline></video>
+                <div class="video-controls">
+                    <button class="play-btn video-play-btn">▶</button>
+                    <div class="track-info">
+                        <div class="progress-bar video-progress-bar">
+                            <div class="progress video-progress"></div>
+                        </div>
+                        <div class="time-row">
+                            <span class="video-current-time">0:00</span>
+                            <span class="video-total-time">0:00</span>
+                        </div>
+                    </div>
+                    <button class="video-loop-btn" title="Повтор видео">🔁</button>
+                    <button class="video-full-btn" title="На весь экран">⛶</button>
                 </div>
             </div>
 
@@ -184,6 +203,17 @@
                 <div class="progress-bar"><div class="progress" id="prog-audio14"></div></div>
             </div>
             <audio id="audio14" src="track14.mp3"></audio>
+        </div>
+
+
+        <!-- Трек 15 -->
+        <div class="track">
+            <button class="play-btn" data-audio="audio15">▶</button>
+            <div class="track-info">
+                <span class="track-name">Нолик - Черные глаза</span>
+                <div class="progress-bar"><div class="progress" id="prog-audio15"></div></div>
+            </div>
+            <audio id="audio15" src="track15.mp3"></audio>
         </div>
 
         </div>

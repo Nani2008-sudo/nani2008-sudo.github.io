@@ -57,11 +57,9 @@ function playTrack(index) {
         }
     });
 
-    // Если играло видео — ставим его на паузу
-    if (video && !video.paused) {
-        video.pause();
-        if (videoPlayBtn) videoPlayBtn.textContent = '▶';
-    }
+    allVideos.forEach(v => v.pause());
+    document.querySelectorAll('.video-play-btn').forEach(b => b.textContent = '▶');
+
 
     audio.play();
     button.textContent = '⏸';
@@ -146,117 +144,141 @@ if (loopBtn) {
     });
 }
 
-// --- Мини-видеопроигрыватель «Мейхана» ---
-const toggleVideoBtn = document.getElementById('toggleVideoBtn');
-const videoBox = document.getElementById('videoBox');
-const video = document.getElementById('meyhanaVideo');
-const videoPlayBtn = document.getElementById('videoPlayBtn');
-const videoProgressBar = document.getElementById('videoProgressBar');
-const videoProgress = document.getElementById('videoProgress');
-const videoCurrentTime = document.getElementById('videoCurrentTime');
-const videoTotalTime = document.getElementById('videoTotalTime');
-const videoLoopBtn = document.getElementById('videoLoopBtn');
-const videoFullBtn = document.getElementById('videoFullBtn');
+// --- Мини-видеопроигрыватель «Мейхана» old ---
+// --- Универсальные видеопроигрыватели (Мейхана и Автошкалар) ---
+const videoToggleBtns = document.querySelectorAll('.video-toggle-btn');
+const videoBoxes = Array.from(document.querySelectorAll('.video-box'));
+const allVideos = document.querySelectorAll('.video-box video');
 const pcVideoSlot = document.getElementById('pcVideoSlot');
 const leftCol = document.querySelector('.left-col');
 const tracksList = document.querySelector('.tracks-list');
 
-// Перенос видео в правую колонку на ПК
+// Переносим оба видеоплеера в правую колонку на ПК и возвращаем в левую на телефоне
 function adaptVideoLayout() {
-    if (!videoBox || !pcVideoSlot || !leftCol || !tracksList) return;
-    if (window.innerWidth >= 850) {
-        pcVideoSlot.appendChild(videoBox);
-    } else {
-        leftCol.insertBefore(videoBox, tracksList);
-    }
+    if (!pcVideoSlot || !leftCol || !tracksList) return;
+    videoBoxes.forEach(box => {
+        if (window.innerWidth >= 850) {
+            pcVideoSlot.appendChild(box);
+        } else {
+            leftCol.insertBefore(box, tracksList);
+        }
+    });
 }
 
 window.addEventListener('resize', adaptVideoLayout);
 adaptVideoLayout();
 
-if (toggleVideoBtn && videoBox && video) {
-    toggleVideoBtn.addEventListener('click', () => {
-        videoBox.classList.toggle('hidden');
-        toggleVideoBtn.classList.toggle('active');
+// Открытие и закрытие нужного видео по кнопке
+videoToggleBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-target');
+        const targetBox = document.getElementById(targetId);
+        if (!targetBox) return;
 
-        if (videoBox.classList.contains('hidden')) {
-            video.pause();
-            videoPlayBtn.textContent = '▶';
+        targetBox.classList.toggle('hidden');
+        btn.classList.toggle('active');
+
+        if (targetBox.classList.contains('hidden')) {
+            const vid = targetBox.querySelector('video');
+            const pBtn = targetBox.querySelector('.video-play-btn');
+            vid.pause();
+            pBtn.textContent = '▶';
         }
     });
+});
+
+// Настройка управления для каждого видеоплеера
+videoBoxes.forEach(box => {
+    const video = box.querySelector('video');
+    const playBtn = box.querySelector('.video-play-btn');
+    const progressBar = box.querySelector('.video-progress-bar');
+    const progress = box.querySelector('.video-progress');
+    const currentTimeEl = box.querySelector('.video-current-time');
+    const totalTimeEl = box.querySelector('.video-total-time');
+    const loopBtn = box.querySelector('.video-loop-btn');
+    const fullBtn = box.querySelector('.video-full-btn');
 
     video.addEventListener('loadedmetadata', () => {
-        videoTotalTime.textContent = formatTime(video.duration);
+        totalTimeEl.textContent = formatTime(video.duration);
     });
 
-    function toggleVideoPlay() {
+    function togglePlay() {
         if (video.paused) {
+            // Ставим на паузу всю музыку и другие видео
             allAudios.forEach(a => a.pause());
-            buttons.forEach(btn => btn.textContent = '▶');
+            buttons.forEach(b => b.textContent = '▶');
+            videoBoxes.forEach(otherBox => {
+                if (otherBox !== box) {
+                    otherBox.querySelector('video').pause();
+                    otherBox.querySelector('.video-play-btn').textContent = '▶';
+                }
+            });
+
             video.play();
-            videoPlayBtn.textContent = '⏸';
+            playBtn.textContent = '⏸';
         } else {
             video.pause();
-            videoPlayBtn.textContent = '▶';
+            playBtn.textContent = '▶';
         }
     }
 
-    videoPlayBtn.addEventListener('click', toggleVideoPlay);
-    video.addEventListener('click', toggleVideoPlay);
+    playBtn.addEventListener('click', togglePlay);
+    video.addEventListener('click', togglePlay);
 
     video.addEventListener('timeupdate', () => {
         if (video.duration) {
             const percent = (video.currentTime / video.duration) * 100;
-            videoProgress.style.width = percent + '%';
-            videoCurrentTime.textContent = formatTime(video.currentTime);
+            progress.style.width = percent + '%';
+            currentTimeEl.textContent = formatTime(video.currentTime);
         }
     });
 
-    videoProgressBar.addEventListener('click', (e) => {
-        const rect = videoProgressBar.getBoundingClientRect();
+    progressBar.addEventListener('click', (e) => {
+        const rect = progressBar.getBoundingClientRect();
         const clickX = e.clientX - rect.left;
         if (video.duration) {
             video.currentTime = (clickX / rect.width) * video.duration;
         }
     });
 
-    videoLoopBtn.addEventListener('click', () => {
+    loopBtn.addEventListener('click', () => {
         video.loop = !video.loop;
-        videoLoopBtn.classList.toggle('active', video.loop);
+        loopBtn.classList.toggle('active', video.loop);
     });
 
-    // Переключение полноэкранного режима (работает и локально, и на сайте)
-    function toggleVideoFullscreen() {
-        if (videoBox.classList.contains('hidden')) {
-            videoBox.classList.remove('hidden');
-            toggleVideoBtn.classList.add('active');
-        }
-        const isFull = videoBox.classList.toggle('fullscreen-mode');
-        if (videoFullBtn) {
-            videoFullBtn.textContent = isFull ? '✕' : '⛶';
-            videoFullBtn.title = isFull ? 'Выйти из полноэкранного режима' : 'На весь экран';
-        }
+    function toggleFullscreen() {
+        const isFull = box.classList.toggle('fullscreen-mode');
+        fullBtn.textContent = isFull ? '✕' : '⛶';
+        fullBtn.title = isFull ? 'Выйти из полноэкранного режима' : 'На весь экран';
     }
 
-    if (videoFullBtn) {
-        videoFullBtn.addEventListener('click', toggleVideoFullscreen);
-    }
-
-    // F11 разворачивает/сворачивает плеер, Esc закрывает полноэкранный режим
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'F11' && window.innerWidth >= 850) {
-            e.preventDefault();
-            toggleVideoFullscreen();
-        }
-        if (e.key === 'Escape' && videoBox.classList.contains('fullscreen-mode')) {
-            toggleVideoFullscreen();
-        }
-    });
-
+    fullBtn.addEventListener('click', toggleFullscreen);
 
     video.addEventListener('ended', () => {
-        videoPlayBtn.textContent = '▶';
-        videoProgress.style.width = '0%';
-        videoCurrentTime.textContent = '0:00';
+        playBtn.textContent = '▶';
+        progress.style.width = '0%';
+        currentTimeEl.textContent = '0:00';
     });
-}
+});
+
+// Клавиша F11 разворачивает активное/открытое видео, Esc закрывает
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'F11' && window.innerWidth >= 850) {
+        e.preventDefault();
+        const fullBox = videoBoxes.find(b => b.classList.contains('fullscreen-mode'));
+        if (fullBox) {
+            fullBox.querySelector('.video-full-btn').click();
+            return;
+        }
+        const activeBox = videoBoxes.find(b => !b.querySelector('video').paused) || videoBoxes.find(b => !b.classList.contains('hidden'));
+        if (activeBox) {
+            activeBox.querySelector('.video-full-btn').click();
+        }
+    }
+    if (e.key === 'Escape') {
+        const fullBox = videoBoxes.find(b => b.classList.contains('fullscreen-mode'));
+        if (fullBox) {
+            fullBox.querySelector('.video-full-btn').click();
+        }
+    }
+});
