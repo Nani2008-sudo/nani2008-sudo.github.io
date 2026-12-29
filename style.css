@@ -4,71 +4,141 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    background-color: #121212;
+    padding: 20px 0;
     color: #ffffff;
     font-family: Arial, sans-serif;
+    /* Глубокий фон с мягкими синими переливами, чтобы стекло красиво преломляло свет */
+    background-color: #0b0f19;
+    background-image: 
+        radial-gradient(circle at 15% 20%, rgba(33, 150, 243, 0.35) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(13, 71, 161, 0.4) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(25, 35, 60, 0.8) 0%, #090c14 100%);
+    background-attachment: fixed;
 }
 
+/* Главная стеклянная карточка */
 .card {
-    background-color: #1e1e1e;
-    padding: 30px;
-    border-radius: 16px;
+    background: rgba(25, 30, 42, 0.48);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-top: 1px solid rgba(255, 255, 255, 0.28); /* Верхний стеклянный блик */
+    padding: 28px;
+    border-radius: 28px;
     width: 320px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    box-shadow: 
+        0 20px 50px rgba(0, 0, 0, 0.55),
+        inset 0 1px 1px rgba(255, 255, 255, 0.15);
     text-align: center;
 }
 
 .gallery {
     display: flex;
     gap: 10px;
-    margin-bottom: 15px;
+    margin-bottom: 16px;
 }
 
 .cover-img {
     width: calc(50% - 5px);
     height: 140px;
     object-fit: cover;
-    border-radius: 12px;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
 }
 
 .tag {
     margin: 0;
     font-size: 26px;
-    color: #2196f3;
-    letter-spacing: 1px;
-    cursor: pointer;
+    color: #4da6ff;
+    letter-spacing: 0.5px;
+    text-shadow: 0 2px 12px rgba(33, 150, 243, 0.4);
 }
 
 .subtitle {
-    color: #888888;
+    color: rgba(255, 255, 255, 0.65);
     font-size: 14px;
-    margin-bottom: 25px;
+    margin-top: 6px;
+    margin-bottom: 20px;
 }
 
+/* Верхние стеклянные капсулы-кнопки (как в шторке One UI и Telegram) */
+.top-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.loop-btn,
+.video-toggle-btn {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-top: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 8px 15px;
+    border-radius: 999px;
+    font-size: 13px;
+    cursor: pointer;
+    margin: 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    transition: all 0.2s ease;
+}
+
+.loop-btn:hover,
+.video-toggle-btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.loop-btn.active,
+.video-toggle-btn.active {
+    background: rgba(33, 150, 243, 0.75);
+    color: #ffffff;
+    border-color: rgba(130, 195, 255, 0.6);
+    font-weight: bold;
+    box-shadow: 0 4px 16px rgba(33, 150, 243, 0.45);
+}
+
+/* Стеклянные плитки треков */
 .track {
     display: flex;
     align-items: center;
-    background-color: #2a2a2a;
-    padding: 12px;
-    border-radius: 10px;
-    margin-bottom: 15px;
+    background: rgba(255, 255, 255, 0.07);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 12px 14px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    transition: background 0.2s, transform 0.15s;
+}
+
+.track:hover {
+    background: rgba(255, 255, 255, 0.11);
 }
 
 .play-btn {
-    background-color: #2196f3;
-    color: #121212;
-    border: none;
-    width: 40px;
-    height: 40px;
+    background: linear-gradient(135deg, rgba(66, 165, 245, 0.9), rgba(25, 118, 210, 0.9));
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    width: 42px;
+    height: 42px;
     border-radius: 50%;
-    font-size: 16px;
+    font-size: 15px;
     cursor: pointer;
-    margin-right: 15px;
-    transition: transform 0.1s;
+    margin-right: 14px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(33, 150, 243, 0.4);
+    transition: transform 0.12s;
 }
 
 .play-btn:active {
-    transform: scale(0.95);
+    transform: scale(0.93);
 }
 
 .track-info {
@@ -79,100 +149,62 @@ body {
 .track-name {
     display: block;
     font-size: 14px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.95);
     margin-bottom: 8px;
 }
 
+/* Полупрозрачный ползунок как в шторке Samsung */
 .progress-bar {
     width: 100%;
-    height: 4px;
-    background-color: #555555;
-    border-radius: 2px;
+    height: 5px;
+    background-color: rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
     cursor: pointer;
     position: relative;
-    margin-top: 10px;
-    margin-bottom: 8px;
+    margin-top: 8px;
+    margin-bottom: 7px;
 }
 
 .progress {
     width: 0%;
     height: 100%;
-    background-color: #ffffff; /* Белая полоска, как на фото */
-    border-radius: 2px;
+    background-color: rgba(255, 255, 255, 0.9);
+    border-radius: 999px;
     position: relative;
 }
 
-/* Белый кружок-ползунок на конце */
 .progress::after {
     content: '';
     position: absolute;
     right: -6px;
     top: 50%;
     transform: translateY(-50%);
-    width: 12px;
-    height: 12px;
+    width: 13px;
+    height: 13px;
     background-color: #ffffff;
     border-radius: 50%;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
 }
 
-/* Разводит цифры времени по левому и правому краю под полоской */
 .time-row {
     display: flex;
     justify-content: space-between;
     font-size: 11px;
-    color: #aaaaaa;
+    color: rgba(255, 255, 255, 0.6);
 }
 
-.footer {
-    margin-top: 25px;
-    padding-top: 15px;
-    border-top: 1px solid #333;
-    font-size: 12px;
-    color: #777777;
-}
-
-.loop-btn {
-    background-color: #2a2a2a;
-    color: #888888;
-    border: 1px solid #444;
-    padding: 6px 14px;
-    border-radius: 20px;
-    font-size: 13px;
-    cursor: pointer;
-    margin-bottom: 20px;
-    transition: 0.2s;
-}
-
-.loop-btn.active {
-    background-color: #2196f3;
-    color: #121212;
-    border-color: #2196f3;
-    font-weight: bold;
-}
-
-.video-toggle-btn {
-    background-color: #2a2a2a;
-    color: #2196f3;
-    border: 1px solid #2196f3;
-    padding: 6px 14px;
-    border-radius: 20px;
-    font-size: 13px;
-    cursor: pointer;
-    margin-bottom: 20px;
-    margin-left: 6px;
-    transition: 0.2s;
-}
-
-.video-toggle-btn:hover, .video-toggle-btn.active {
-    background-color: #2196f3;
-    color: #121212;
-    font-weight: bold;
-}
-
+/* Стеклянный блок видеоплееров */
 .video-box {
-    background-color: #2a2a2a;
+    background: rgba(255, 255, 255, 0.07);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-top: 1px solid rgba(255, 255, 255, 0.24);
     padding: 12px;
-    border-radius: 12px;
+    border-radius: 22px;
     margin-bottom: 20px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
 }
 
 .video-box.hidden {
@@ -181,7 +213,7 @@ body {
 
 .video-box video {
     width: 100%;
-    border-radius: 8px;
+    border-radius: 14px;
     margin-bottom: 10px;
     display: block;
     background-color: #000;
@@ -192,31 +224,33 @@ body {
     align-items: center;
 }
 
-.video-loop-btn {
-    background-color: #3a3a3a;
-    color: #888888;
-    border: none;
+.video-loop-btn,
+.video-full-btn {
+    background: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.18);
     width: 34px;
     height: 34px;
     border-radius: 50%;
     font-size: 14px;
     cursor: pointer;
-    margin-left: 10px;
+    margin-left: 8px;
+    flex-shrink: 0;
     transition: 0.2s;
 }
 
 .video-loop-btn.active {
-    background-color: #2196f3;
-    color: #121212;
+    background: rgba(33, 150, 243, 0.85);
+    color: #ffffff;
+    border-color: rgba(130, 195, 255, 0.6);
 }
 
-.top-buttons {
-    margin-bottom: 20px;
-}
-
-.top-buttons .loop-btn,
-.top-buttons .video-toggle-btn {
-    margin-bottom: 0;
+.footer {
+    margin-top: 24px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.55);
 }
 
 .right-col {
@@ -230,7 +264,7 @@ body {
     }
 
     .card {
-        width: 820px; /* Занимаем пустое пространство по бокам */
+        width: 840px;
         display: flex;
         gap: 30px;
         align-items: flex-start;
@@ -238,16 +272,21 @@ body {
     }
 
     .left-col {
-        width: 340px;
+        width: 350px;
         flex-shrink: 0;
+    }
+
+    .top-buttons {
+        justify-content: flex-start;
     }
 
     .right-col {
         display: flex;
         flex-direction: column;
         justify-content: center;
+        gap: 20px;
         flex-grow: 1;
-        position: sticky; /* Видео остается на экране при прокрутке списка песен */
+        position: sticky;
         top: 30px;
     }
 
@@ -260,7 +299,7 @@ body {
     }
 }
 
-/* Собственный полноэкранный режим для видеоплеера */
+/* Полноэкранный режим для видеоплеера */
 .video-box.fullscreen-mode {
     position: fixed;
     inset: 0;
@@ -270,7 +309,8 @@ body {
     margin: 0;
     padding: 20px;
     box-sizing: border-box;
-    background-color: #000000;
+    background-color: rgba(5, 8, 15, 0.96);
+    backdrop-filter: blur(25px);
     border-radius: 0;
     z-index: 9999;
     display: flex;
@@ -283,36 +323,3 @@ body {
     width: 100%;
     object-fit: contain;
 }
-
-.top-buttons {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
-}
-
-.top-buttons .video-toggle-btn {
-    margin-left: 0;
-}
-
-.video-full-btn {
-    background-color: #3a3a3a;
-    color: #888888;
-    border: none;
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    font-size: 14px;
-    cursor: pointer;
-    margin-left: 10px;
-    transition: 0.2s;
-}
-
-@media (min-width: 850px) {
-    .right-col {
-        gap: 20px; /* Отступ между Мейханой и Автошкалар на ПК */
-    }
-}
-
-
-
