@@ -7,28 +7,24 @@ body {
     padding: 20px 0;
     color: #ffffff;
     font-family: Arial, sans-serif;
-    /* Глубокий фон с мягкими синими переливами, чтобы стекло красиво преломляло свет */
     background-color: #0b0f19;
     background-image: 
         radial-gradient(circle at 15% 20%, rgba(33, 150, 243, 0.35) 0%, transparent 45%),
         radial-gradient(circle at 85% 80%, rgba(13, 71, 161, 0.4) 0%, transparent 50%),
         radial-gradient(circle at 50% 50%, rgba(25, 35, 60, 0.8) 0%, #090c14 100%);
-    background-attachment: fixed;
 }
 
-/* Главная стеклянная карточка */
+/* Размытие оставляем только на главной карточке — это убирает тормоза на 90% */
 .card {
-    background: rgba(25, 30, 42, 0.48);
-    backdrop-filter: blur(22px) saturate(160%);
-    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    background: rgba(20, 26, 40, 0.65);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     border: 1px solid rgba(255, 255, 255, 0.14);
-    border-top: 1px solid rgba(255, 255, 255, 0.28); /* Верхний стеклянный блик */
+    border-top: 1px solid rgba(255, 255, 255, 0.28);
     padding: 28px;
     border-radius: 28px;
     width: 320px;
-    box-shadow: 
-        0 20px 50px rgba(0, 0, 0, 0.55),
-        inset 0 1px 1px rgba(255, 255, 255, 0.15);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
     text-align: center;
 }
 
@@ -44,7 +40,6 @@ body {
     object-fit: cover;
     border-radius: 18px;
     border: 1px solid rgba(255, 255, 255, 0.18);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
 }
 
 .tag {
@@ -62,7 +57,6 @@ body {
     margin-bottom: 20px;
 }
 
-/* Верхние стеклянные капсулы-кнопки (как в шторке One UI и Telegram) */
 .top-buttons {
     display: flex;
     flex-wrap: wrap;
@@ -73,57 +67,49 @@ body {
 
 .loop-btn,
 .video-toggle-btn {
-    background: rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    color: rgba(255, 255, 255, 0.85);
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.18);
     border-top: 1px solid rgba(255, 255, 255, 0.3);
     padding: 8px 15px;
     border-radius: 999px;
     font-size: 13px;
     cursor: pointer;
     margin: 0;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-    transition: all 0.2s ease;
+    transition: background 0.15s ease;
 }
 
 .loop-btn:hover,
 .video-toggle-btn:hover {
-    background: rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.18);
 }
 
 .loop-btn.active,
 .video-toggle-btn.active {
-    background: rgba(33, 150, 243, 0.75);
+    background: rgba(33, 150, 243, 0.85);
     color: #ffffff;
     border-color: rgba(130, 195, 255, 0.6);
     font-weight: bold;
-    box-shadow: 0 4px 16px rgba(33, 150, 243, 0.45);
 }
 
-/* Стеклянные плитки треков */
+/* Легкое стекло для плиток без тяжелого blur на каждый элемент */
 .track {
     display: flex;
     align-items: center;
-    background: rgba(255, 255, 255, 0.07);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-top: 1px solid rgba(255, 255, 255, 0.22);
     padding: 12px 14px;
     border-radius: 20px;
     margin-bottom: 12px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-    transition: background 0.2s, transform 0.15s;
 }
 
 .track:hover {
-    background: rgba(255, 255, 255, 0.11);
+    background: rgba(255, 255, 255, 0.13);
 }
 
 .play-btn {
-    background: linear-gradient(135deg, rgba(66, 165, 245, 0.9), rgba(25, 118, 210, 0.9));
+    background: linear-gradient(135deg, #42a5f5, #1976d2);
     color: #ffffff;
     border: 1px solid rgba(255, 255, 255, 0.35);
     width: 42px;
@@ -133,12 +119,10 @@ body {
     cursor: pointer;
     margin-right: 14px;
     flex-shrink: 0;
-    box-shadow: 0 4px 12px rgba(33, 150, 243, 0.4);
-    transition: transform 0.12s;
 }
 
 .play-btn:active {
-    transform: scale(0.93);
+    transform: scale(0.94);
 }
 
 .track-info {
@@ -154,11 +138,10 @@ body {
     margin-bottom: 8px;
 }
 
-/* Полупрозрачный ползунок как в шторке Samsung */
 .progress-bar {
     width: 100%;
     height: 5px;
-    background-color: rgba(255, 255, 255, 0.18);
+    background-color: rgba(255, 255, 255, 0.2);
     border-radius: 999px;
     cursor: pointer;
     position: relative;
@@ -169,7 +152,7 @@ body {
 .progress {
     width: 0%;
     height: 100%;
-    background-color: rgba(255, 255, 255, 0.9);
+    background-color: #ffffff;
     border-radius: 999px;
     position: relative;
 }
@@ -184,27 +167,22 @@ body {
     height: 13px;
     background-color: #ffffff;
     border-radius: 50%;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
 }
 
 .time-row {
     display: flex;
     justify-content: space-between;
     font-size: 11px;
-    color: rgba(255, 255, 255, 0.6);
+    color: rgba(255, 255, 255, 0.65);
 }
 
-/* Стеклянный блок видеоплееров */
 .video-box {
-    background: rgba(255, 255, 255, 0.07);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-top: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-top: 1px solid rgba(255, 255, 255, 0.25);
     padding: 12px;
     border-radius: 22px;
     margin-bottom: 20px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
 }
 
 .video-box.hidden {
@@ -226,9 +204,9 @@ body {
 
 .video-loop-btn,
 .video-full-btn {
-    background: rgba(255, 255, 255, 0.1);
-    color: rgba(255, 255, 255, 0.85);
-    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.2);
     width: 34px;
     height: 34px;
     border-radius: 50%;
@@ -236,11 +214,10 @@ body {
     cursor: pointer;
     margin-left: 8px;
     flex-shrink: 0;
-    transition: 0.2s;
 }
 
 .video-loop-btn.active {
-    background: rgba(33, 150, 243, 0.85);
+    background: rgba(33, 150, 243, 0.9);
     color: #ffffff;
     border-color: rgba(130, 195, 255, 0.6);
 }
@@ -248,7 +225,7 @@ body {
 .footer {
     margin-top: 24px;
     padding-top: 14px;
-    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
     font-size: 12px;
     color: rgba(255, 255, 255, 0.55);
 }
@@ -257,7 +234,6 @@ body {
     display: none;
 }
 
-/* --- Адаптация под экраны компьютеров и ноутбуков --- */
 @media (min-width: 850px) {
     body {
         padding: 30px;
@@ -286,8 +262,6 @@ body {
         justify-content: center;
         gap: 20px;
         flex-grow: 1;
-        position: sticky;
-        top: 30px;
     }
 
     .right-col .video-box {
@@ -299,27 +273,107 @@ body {
     }
 }
 
-/* Полноэкранный режим для видеоплеера */
+/* Полноэкранный режим строго по размеру всего экрана */
 .video-box.fullscreen-mode {
-    position: fixed;
-    inset: 0;
-    width: 100vw;
-    height: 100vh;
-    max-width: none;
-    margin: 0;
-    padding: 20px;
-    box-sizing: border-box;
-    background-color: rgba(5, 8, 15, 0.96);
-    backdrop-filter: blur(25px);
-    border-radius: 0;
-    z-index: 9999;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    margin: 0 !important;
+    padding: 16px 24px !important;
+    box-sizing: border-box !important;
+    background-color: #050811 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    z-index: 99999 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
 }
 
 .video-box.fullscreen-mode video {
-    max-height: calc(100vh - 100px);
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    max-height: calc(100vh - 95px) !important;
+    width: 100% !important;
+    object-fit: contain !important;
+}
+
+.video-box.fullscreen-mode .video-controls {
+    flex-shrink: 0 !important;
+    max-width: 900px;
     width: 100%;
-    object-fit: contain;
+    margin: 0 auto;
+}
+
+/* Ряд с тегом @NaniAgent и мелкой плашкой рядом на телефоне */
+/* На узком экране плашка встает ровно под тегом на всю ширину и читаемым шрифтом */
+.tag-row {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.info-notice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    box-sizing: border-box;
+    background: rgba(33, 150, 243, 0.14);
+    border: 1px solid rgba(77, 166, 255, 0.35);
+    border-top: 1px solid rgba(130, 195, 255, 0.5);
+    color: rgba(255, 255, 255, 0.9);
+    padding: 8px 12px;
+    border-radius: 14px;
+    font-size: 12px;
+    line-height: 1.35;
+    text-align: left;
+}
+
+.info-notice.hidden {
+    display: none;
+}
+
+.close-notice-btn {
+    background: rgba(255, 255, 255, 0.14);
+    color: rgba(255, 255, 255, 0.85);
+    border: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    font-size: 11px;
+    cursor: pointer;
+    flex-shrink: 0;
+    padding: 0;
+    line-height: 22px;
+    text-align: center;
+}
+
+
+/* На большом экране плашка переезжает в правую пустую колонку и становится крупнее */
+@media (min-width: 850px) {
+    .tag-row {
+        justify-content: flex-start;
+    }
+
+    .right-col .info-notice {
+        max-width: 100%;
+        padding: 12px 16px;
+        border-radius: 18px;
+        font-size: 13px;
+        gap: 12px;
+    }
+
+    .right-col .close-notice-btn {
+        width: 24px;
+        height: 24px;
+        font-size: 12px;
+        line-height: 24px;
+    }
 }

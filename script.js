@@ -154,6 +154,10 @@ const leftCol = document.querySelector('.left-col');
 const tracksList = document.querySelector('.tracks-list');
 
 // Переносим оба видеоплеера в правую колонку на ПК и возвращаем в левую на телефоне
+const infoNotice = document.getElementById('infoNotice');
+const closeNoticeBtn = document.getElementById('closeNoticeBtn');
+const tagRow = document.querySelector('.tag-row');
+
 function adaptVideoLayout() {
     if (!pcVideoSlot || !leftCol || !tracksList) return;
     videoBoxes.forEach(box => {
@@ -163,7 +167,17 @@ function adaptVideoLayout() {
             leftCol.insertBefore(box, tracksList);
         }
     });
+
+    // Переносим предупреждение в правую пустую колонку на ПК и к тегу на телефоне
+    if (infoNotice && tagRow) {
+        if (window.innerWidth >= 850) {
+            pcVideoSlot.appendChild(infoNotice);
+        } else {
+            tagRow.appendChild(infoNotice);
+        }
+    }
 }
+
 
 window.addEventListener('resize', adaptVideoLayout);
 adaptVideoLayout();
@@ -246,11 +260,19 @@ videoBoxes.forEach(box => {
         loopBtn.classList.toggle('active', video.loop);
     });
 
-    function toggleFullscreen() {
+        function toggleFullscreen() {
         const isFull = box.classList.toggle('fullscreen-mode');
+        if (isFull) {
+            document.body.appendChild(box); // Выносим из .card на уровень всего экрана
+            document.body.style.overflow = 'hidden';
+        } else {
+            document.body.style.overflow = '';
+            adaptVideoLayout(); // Возвращаем плеер обратно в колонку
+        }
         fullBtn.textContent = isFull ? '✕' : '⛶';
         fullBtn.title = isFull ? 'Выйти из полноэкранного режима' : 'На весь экран';
     }
+
 
     fullBtn.addEventListener('click', toggleFullscreen);
 
@@ -282,3 +304,9 @@ document.addEventListener('keydown', (e) => {
         }
     }
 });
+
+if (infoNotice && closeNoticeBtn) {
+    closeNoticeBtn.addEventListener('click', () => {
+        infoNotice.classList.add('hidden');
+    });
+}
