@@ -316,9 +316,27 @@
                             Результат: <span id="calcResult">0</span>
                         </div>
                     </div>
+                
+                    <!-- Разделитель и вкладка «Игра» -->
+                    <div class="drawer-divider"></div>
+
+                    <button id="gameAccordionBtn" class="calc-accordion-btn">
+                        <span>🐦 Игра (Angry Birds)</span>
+                        <span id="gameArrow" class="calc-arrow">▾</span>
+                    </button>
+
+                    <div id="miniGameBox" class="mini-game-box hidden">
+                        <div class="game-top-bar">
+                            <span>Очки: <strong id="gameScore">0</strong></span>
+                            <span>Попытки: <strong id="gameShots">5</strong></span>
+                            <button type="button" id="gameResetBtn" class="game-small-btn">🔄 Заново</button>
+                            <button type="button" id="gameFullBtn" class="game-small-btn" title="На весь экран">⛶</button>
+                        </div>
+                        <canvas id="angryCanvas" width="320" height="220"></canvas>
+                        <div class="game-hint">Оттяните шар пальцем или мышкой и отпустите!</div>
+                    </div>
                 </div>
             </div>
-
     </div>
 
         <!-- Правая колонка (появляется только на компьютере) -->

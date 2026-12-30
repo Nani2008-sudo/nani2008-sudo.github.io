@@ -534,3 +534,91 @@ body {
 .video-box.fullscreen-mode .fs-close-top-btn:hover {
     background: #2196f3;
 }
+
+/* Разделитель в нижнем меню и блок мини-игры */
+.drawer-divider {
+    height: 1px;
+    background: rgba(255, 255, 255, 0.12);
+    margin: 8px 0;
+}
+
+.mini-game-box {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.mini-game-box.hidden {
+    display: none;
+}
+
+.game-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.85);
+    margin-bottom: 8px;
+    gap: 6px;
+}
+
+.game-top-bar strong {
+    color: #4da6ff;
+}
+
+.game-small-btn {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 10px;
+    padding: 4px 8px;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.game-small-btn:hover {
+    background: rgba(33, 150, 243, 0.75);
+}
+
+#angryCanvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #0b162c 0%, #152b52 75%, #1d3b2a 75%, #13291d 100%);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    touch-action: none; /* Чтобы страница не прокручивалась при натяжении рогатки пальцем */
+    cursor: grab;
+}
+
+#angryCanvas:active {
+    cursor: grabbing;
+}
+
+.game-hint {
+    margin-top: 6px;
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.6);
+    text-align: center;
+}
+
+/* Полноэкранный режим для игры */
+.mini-game-box.game-fullscreen {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    margin: 0;
+    padding: 16px;
+    box-sizing: border-box;
+    background: #070d19;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.mini-game-box.game-fullscreen #angryCanvas {
+    max-height: calc(100vh - 90px);
+    object-fit: contain;
+}

@@ -359,3 +359,325 @@ calcOpBtns.forEach(btn => {
         }
     });
 });
+
+// --- Мини-игра по типу Angry Birds (музыка/видео продолжают играть) ---
+const gameAccordionBtn = document.getElementById('gameAccordionBtn');
+const miniGameBox = document.getElementById('miniGameBox');
+const gameArrow = document.getElementById('gameArrow');
+const canvas = document.getElementById('angryCanvas');
+const gameScoreEl = document.getElementById('gameScore');
+const gameShotsEl = document.getElementById('gameShots');
+const gameResetBtn = document.getElementById('gameResetBtn');
+const gameFullBtn = document.getElementById('gameFullBtn');
+
+if (gameAccordionBtn && miniGameBox && gameArrow && canvas) {
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width;
+    const H = canvas.height;
+    const GROUND_Y = 175;
+    const SLING_X = 65;
+    const SLING_Y = 135;
+    const GRAVITY = 0.35;
+
+    let level = 1;
+    let score = 0;
+    let shots = 5;
+    let isDragging = false;
+    let gameRunning = false;
+
+    let bird = { x: SLING_X, y: SLING_Y, r: 10, vx: 0, vy: 0, launched: false };
+    let blocks = [];
+    let targets = [];
+
+    function initLevel(keepScore = false) {
+        if (!keepScore) {
+            level = 1;
+            score = 0;
+        }
+        shots = 5;
+        gameScoreEl.textContent = score;
+        gameShotsEl.textContent = shots;
+        resetBird();
+
+        if (level === 1) {
+            blocks = [
+                { x: 215, y: GROUND_Y - 45, w: 12, h: 45, hp: 2 },
+                { x: 265, y: GROUND_Y - 45, w: 12, h: 45, hp: 2 },
+                { x: 210, y: GROUND_Y - 57, w: 72, h: 12, hp: 2 },
+                { x: 238, y: GROUND_Y - 97, w: 16, h: 40, hp: 2 }
+            ];
+            targets = [
+                { x: 246, y: GROUND_Y - 12, r: 11, alive: true },
+                { x: 246, y: GROUND_Y - 69, r: 11, alive: true }
+            ];
+        } else if (level === 2) {
+            blocks = [
+                { x: 195, y: GROUND_Y - 50, w: 12, h: 50, hp: 2 },
+                { x: 235, y: GROUND_Y - 50, w: 12, h: 50, hp: 2 },
+                { x: 275, y: GROUND_Y - 50, w: 12, h: 50, hp: 2 },
+                { x: 190, y: GROUND_Y - 62, w: 102, h: 12, hp: 2 },
+                { x: 232, y: GROUND_Y - 102, w: 18, h: 40, hp: 2 }
+            ];
+            targets = [
+                { x: 221, y: GROUND_Y - 12, r: 11, alive: true },
+                { x: 261, y: GROUND_Y - 12, r: 11, alive: true },
+                { x: 241, y: GROUND_Y - 74, r: 11, alive: true }
+            ];
+        } else {
+            blocks = [
+                { x: 185, y: GROUND_Y - 60, w: 14, h: 60, hp: 3 },
+                { x: 225, y: GROUND_Y - 40, w: 12, h: 40, hp: 2 },
+                { x: 265, y: GROUND_Y - 40, w: 12, h: 40, hp: 2 },
+                { x: 220, y: GROUND_Y - 52, w: 62, h: 12, hp: 2 },
+                { x: 242, y: GROUND_Y - 95, w: 16, h: 43, hp: 2 }
+            ];
+            targets = [
+                { x: 208, y: GROUND_Y - 12, r: 11, alive: true },
+                { x: 251, y: GROUND_Y - 12, r: 11, alive: true },
+                { x: 251, y: GROUND_Y - 64, r: 11, alive: true }
+            ];
+        }
+    }
+
+    function resetBird() {
+        bird.x = SLING_X;
+        bird.y = SLING_Y;
+        bird.vx = 0;
+        bird.vy = 0;
+        bird.launched = false;
+        isDragging = false;
+    }
+
+    function getPointerPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+            x: (clientX - rect.left) * (W / rect.width),
+            y: (clientY - rect.top) * (H / rect.height)
+        };
+    }
+
+    function onDown(e) {
+        if (bird.launched || shots <= 0) return;
+        const pos = getPointerPos(e);
+        // Широкий радиус захвата (60px) — удобно тянуть и пальцем, и мышкой
+        if (Math.hypot(pos.x - bird.x, pos.y - bird.y) <= 60) {
+            isDragging = true;
+        }
+    }
+
+    function onMove(e) {
+        if (!isDragging) return;
+        e.preventDefault();
+        const pos = getPointerPos(e);
+        const dx = pos.x - SLING_X;
+        const dy = pos.y - SLING_Y;
+        const maxPull = 50;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist > maxPull) {
+            bird.x = SLING_X + (dx / dist) * maxPull;
+            bird.y = SLING_Y + (dy / dist) * maxPull;
+        } else {
+            bird.x = pos.x;
+            bird.y = pos.y;
+        }
+    }
+
+    function onUp() {
+        if (!isDragging) return;
+        isDragging = false;
+        const dx = SLING_X - bird.x;
+        const dy = SLING_Y - bird.y;
+        if (Math.hypot(dx, dy) > 8) {
+            bird.vx = dx * 0.25;
+            bird.vy = dy * 0.25;
+            bird.launched = true;
+            shots--;
+            gameShotsEl.textContent = shots;
+        } else {
+            resetBird();
+        }
+    }
+
+    canvas.addEventListener('mousedown', onDown);
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+
+    canvas.addEventListener('touchstart', onDown, { passive: false });
+    window.addEventListener('touchmove', onMove, { passive: false });
+    window.addEventListener('touchend', onUp);
+
+    function updatePhysics() {
+        if (!bird.launched) return;
+
+        bird.vy += GRAVITY;
+        bird.x += bird.vx;
+        bird.y += bird.vy;
+
+        if (bird.y + bird.r >= GROUND_Y) {
+            bird.y = GROUND_Y - bird.r;
+            bird.vy *= -0.45;
+            bird.vx *= 0.75;
+        }
+
+        blocks.forEach(b => {
+            if (b.hp <= 0) return;
+            if (bird.x + bird.r > b.x && bird.x - bird.r < b.x + b.w &&
+                bird.y + bird.r > b.y && bird.y - bird.r < b.y + b.h) {
+                b.hp--;
+                bird.vx *= 0.65;
+                score += 50;
+                gameScoreEl.textContent = score;
+            }
+        });
+
+        targets.forEach(t => {
+            if (!t.alive) return;
+            if (Math.hypot(bird.x - t.x, bird.y - t.y) < bird.r + t.r) {
+                t.alive = false;
+                score += 200;
+                gameScoreEl.textContent = score;
+            }
+        });
+
+        const speed = Math.hypot(bird.vx, bird.vy);
+        if (bird.x > W + 20 || bird.x < -20 || (bird.y + bird.r >= GROUND_Y - 1 && speed < 0.8)) {
+            if (targets.every(t => !t.alive)) {
+                bird.launched = false;
+                setTimeout(() => {
+                    level = level >= 3 ? 1 : level + 1;
+                    initLevel(true);
+                }, 900);
+            } else if (shots > 0) {
+                resetBird();
+            } else {
+                bird.launched = false;
+            }
+        }
+    }
+
+    function drawGame() {
+        ctx.clearRect(0, 0, W, H);
+
+        // Номер уровня в углу
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+        ctx.font = '11px Arial';
+        ctx.textAlign = 'left';
+        ctx.fillText(`Уровень ${level}/3`, 10, 18);
+
+        // Земля
+        ctx.fillStyle = '#1e4630';
+        ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
+        ctx.fillStyle = '#2ecc71';
+        ctx.fillRect(0, GROUND_Y, W, 3);
+
+        // Рогатка
+        ctx.strokeStyle = '#8d6e63';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(SLING_X, GROUND_Y);
+        ctx.lineTo(SLING_X, SLING_Y + 6);
+        ctx.lineTo(SLING_X - 7, SLING_Y - 6);
+        ctx.moveTo(SLING_X, SLING_Y + 6);
+        ctx.lineTo(SLING_X + 7, SLING_Y - 6);
+        ctx.stroke();
+
+        // Резинка и пунктирная траектория прицела при натяжении
+        if (isDragging) {
+            ctx.strokeStyle = '#64b5f6';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(SLING_X - 6, SLING_Y - 4);
+            ctx.lineTo(bird.x, bird.y);
+            ctx.lineTo(SLING_X + 6, SLING_Y - 4);
+            ctx.stroke();
+
+            const simVx = (SLING_X - bird.x) * 0.25;
+            const simVy = (SLING_Y - bird.y) * 0.25;
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+            for (let t = 2; t <= 22; t += 3) {
+                const px = bird.x + simVx * t;
+                const py = bird.y + simVy * t + 0.5 * GRAVITY * t * t;
+                if (py >= GROUND_Y) break;
+                ctx.beginPath();
+                ctx.arc(px, py, 2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // Стеклянные блоки башни
+        blocks.forEach(b => {
+            if (b.hp <= 0) return;
+            ctx.fillStyle = b.hp >= 2 ? 'rgba(130, 195, 255, 0.55)' : 'rgba(130, 195, 255, 0.28)';
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
+            ctx.lineWidth = 1;
+            ctx.fillRect(b.x, b.y, b.w, b.h);
+            ctx.strokeRect(b.x, b.y, b.w, b.h);
+        });
+
+        // Цели
+        targets.forEach(t => {
+            if (!t.alive) return;
+            ctx.fillStyle = '#2ecc71';
+            ctx.beginPath();
+            ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+        });
+
+        // Синий шар-птица
+        ctx.fillStyle = '#2196f3';
+        ctx.beginPath();
+        ctx.arc(bird.x, bird.y, bird.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Сообщение о победе или конце попыток
+        const allDead = targets.every(t => !t.alive);
+        if (allDead || (shots === 0 && !bird.launched)) {
+            ctx.fillStyle = 'rgba(10, 16, 30, 0.8)';
+            ctx.fillRect(45, 55, W - 90, 55);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 14px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(allDead ? `Уровень ${level} пройден! 🎉` : 'Попытки кончились', W / 2, 79);
+            ctx.font = '12px Arial';
+            ctx.fillStyle = '#4da6ff';
+            ctx.fillText(allDead ? 'Переход дальше...' : 'Нажми «Заново»', W / 2, 97);
+        }
+}
+function gameLoop() {
+if (!gameRunning) return;
+updatePhysics();
+drawGame();
+requestAnimationFrame(gameLoop);
+}
+gameAccordionBtn.addEventListener('click', () => {
+const isHidden = miniGameBox.classList.toggle('hidden');
+gameArrow.classList.toggle('open');
+if (!isHidden && !gameRunning) {
+gameRunning = true;
+gameLoop();
+} else if (isHidden) {
+gameRunning = false;
+}
+});
+gameResetBtn.addEventListener('click', () => initLevel(false));
+gameFullBtn.addEventListener('click', () => {
+const isFull = miniGameBox.classList.toggle('game-fullscreen');
+if (isFull) {
+document.body.appendChild(miniGameBox);
+gameFullBtn.textContent = '✕';
+} else {
+bottomDrawer.appendChild(miniGameBox);
+gameFullBtn.textContent = '⛶';
+}
+});
+initLevel(false);
+}
