@@ -290,6 +290,35 @@
         <footer class="footer">
             Сайт был создан Nani 25 дек. 2026 г.
         </footer>
+
+         <!-- Нижнее меню (3 точки) и выдвижной калькулятор -->
+            <div class="bottom-menu">
+                <button id="bottomDotsBtn" class="bottom-dots-btn" title="Дополнительно">⋮</button>
+
+                <div id="bottomDrawer" class="bottom-drawer hidden">
+                    <button id="calcAccordionBtn" class="calc-accordion-btn">
+                        <span>🧮 Калькулятор</span>
+                        <span id="calcArrow" class="calc-arrow">▾</span>
+                    </button>
+
+                    <div id="miniCalcBox" class="mini-calc-box hidden">
+                        <div class="mini-calc-inputs">
+                            <input type="number" id="calcNum1" placeholder="Число 1">
+                            <input type="number" id="calcNum2" placeholder="Число 2">
+                        </div>
+                        <div class="mini-calc-ops">
+                            <button type="button" data-op="+">+</button>
+                            <button type="button" data-op="-">−</button>
+                            <button type="button" data-op="*">×</button>
+                            <button type="button" data-op="/">÷</button>
+                        </div>
+                        <div class="mini-calc-res">
+                            Результат: <span id="calcResult">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
     </div>
 
         <!-- Правая колонка (появляется только на компьютере) -->

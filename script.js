@@ -310,3 +310,42 @@ if (infoNotice && closeNoticeBtn) {
         infoNotice.classList.add('hidden');
     });
 }
+
+// --- Нижнее меню (3 точки) и выдвижной калькулятор ---
+const bottomDotsBtn = document.getElementById('bottomDotsBtn');
+const bottomDrawer = document.getElementById('bottomDrawer');
+const calcAccordionBtn = document.getElementById('calcAccordionBtn');
+const miniCalcBox = document.getElementById('miniCalcBox');
+const calcArrow = document.getElementById('calcArrow');
+
+if (bottomDotsBtn && bottomDrawer) {
+    bottomDotsBtn.addEventListener('click', () => {
+        bottomDrawer.classList.toggle('hidden');
+        bottomDotsBtn.classList.toggle('active');
+    });
+}
+
+if (calcAccordionBtn && miniCalcBox && calcArrow) {
+    calcAccordionBtn.addEventListener('click', () => {
+        miniCalcBox.classList.toggle('hidden');
+        calcArrow.classList.toggle('open');
+    });
+}
+
+const calcOpBtns = document.querySelectorAll('.mini-calc-ops button');
+const calcResultEl = document.getElementById('calcResult');
+
+calcOpBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+        const a = Number(document.getElementById('calcNum1').value);
+        const b = Number(document.getElementById('calcNum2').value);
+        const op = btn.getAttribute('data-op');
+
+        if (op === '+') calcResultEl.textContent = a + b;
+        if (op === '-') calcResultEl.textContent = a - b;
+        if (op === '*') calcResultEl.textContent = a * b;
+        if (op === '/') {
+            calcResultEl.textContent = b === 0 ? 'На 0 нельзя!' : Number((a / b).toFixed(4));
+        }
+    });
+});
