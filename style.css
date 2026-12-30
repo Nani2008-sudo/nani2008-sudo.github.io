@@ -505,3 +505,32 @@ body {
     color: #4da6ff;
     font-weight: bold;
 }
+
+/* Большая кнопка закрытия в правом верхнем углу в полноэкранном режиме */
+.fs-close-top-btn {
+    display: none;
+}
+
+.video-box.fullscreen-mode .fs-close-top-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(25, 32, 48, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    z-index: 100000;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+}
+
+.video-box.fullscreen-mode .fs-close-top-btn:hover {
+    background: #2196f3;
+}

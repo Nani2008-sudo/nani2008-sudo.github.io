@@ -262,12 +262,22 @@ videoBoxes.forEach(box => {
 
         function toggleFullscreen() {
         const isFull = box.classList.toggle('fullscreen-mode');
+        let topCloseBtn = box.querySelector('.fs-close-top-btn');
+
         if (isFull) {
-            document.body.appendChild(box); // Выносим из .card на уровень всего экрана
+            if (!topCloseBtn) {
+                topCloseBtn = document.createElement('button');
+                topCloseBtn.className = 'fs-close-top-btn';
+                topCloseBtn.textContent = '✕';
+                topCloseBtn.title = 'Закрыть';
+                topCloseBtn.addEventListener('click', toggleFullscreen);
+                box.appendChild(topCloseBtn);
+            }
+            document.body.appendChild(box);
             document.body.style.overflow = 'hidden';
         } else {
             document.body.style.overflow = '';
-            adaptVideoLayout(); // Возвращаем плеер обратно в колонку
+            adaptVideoLayout();
         }
         fullBtn.textContent = isFull ? '✕' : '⛶';
         fullBtn.title = isFull ? 'Выйти из полноэкранного режима' : 'На весь экран';
