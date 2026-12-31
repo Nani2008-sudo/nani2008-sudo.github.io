@@ -355,6 +355,100 @@ function createCitySign(posX = 18, posZ = -18, rotY = -Math.PI / 4) {
 }
 
 createCitySign(18, -18, -Math.PI / 4);
+// --- Объёмная 3D-стела «DRIFT» с сердечком и флагами (как на фото) ---
+function createCitySign(posX = 18, posZ = -18, rotY = -Math.PI / 4) {
+    const signGroup = new THREE.Group();
+
+    const baseMat = new THREE.MeshStandardMaterial({ color: 0x555b66, roughness: 0.9 });
+    const grassMat = new THREE.MeshStandardMaterial({ color: 0x2e7d32, roughness: 0.95 });
+    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf5f7fa, roughness: 0.35 });
+    const blueMat = new THREE.MeshStandardMaterial({ color: 0x2196f3, roughness: 0.35 });
+    const poleMat = new THREE.MeshStandardMaterial({ color: 0xd0d7de, metalness: 0.6, roughness: 0.3 });
+
+    // Зелёный холмик и бетонный постамент
+    const grass = new THREE.Mesh(new THREE.BoxGeometry(19, 0.4, 5.5), grassMat);
+    grass.position.y = 0.2;
+    signGroup.add(grass);
+
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(16.5, 0.9, 2.2), baseMat);
+    plinth.position.y = 0.85;
+    signGroup.add(plinth);
+
+    // Вспомогательная функция для сборки объёмных букв из блоков
+    const depth = 1.1;
+    function addPart(w, h, x, y, mat = whiteMat) {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, depth), mat);
+        mesh.position.set(x, 1.3 + y, 0);
+        mesh.castShadow = true;
+        signGroup.add(mesh);
+    }
+
+    // Буква D (центр x = -6.2)
+    addPart(0.7, 3.2, -7.1, 1.6);
+    addPart(1.4, 0.65, -6.2, 2.87);
+    addPart(1.4, 0.65, -6.2, 0.33);
+    addPart(0.7, 2.2, -5.3, 1.6);
+
+    // Буква R (центр x = -3.1)
+    addPart(0.7, 3.2, -4.0, 1.6);
+    addPart(1.5, 0.65, -3.1, 2.87);
+    addPart(1.5, 0.6, -3.1, 1.7);
+    addPart(0.7, 1.3, -2.2, 2.3);
+    const rLeg = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.7, depth), whiteMat);
+    rLeg.position.set(-2.5, 1.3 + 0.8, 0);
+    rLeg.rotation.z = 0.42;
+    signGroup.add(rLeg);
+
+    // Буква I (центр x = -0.5)
+    addPart(0.85, 2.5, -0.5, 1.25);
+
+    // Сердечко над буквой I (белый низ + синий верх, как на фото)
+    const heartGroup = new THREE.Group();
+    heartGroup.position.set(-0.5, 1.3 + 3.45, 0);
+    const hShape = new THREE.Shape();
+    hShape.moveTo(0, -0.55);
+    hShape.bezierCurveTo(-0.85, 0.05, -0.75, 0.85, 0, 0.4);
+    hShape.bezierCurveTo(0.75, 0.85, 0.85, 0.05, 0, -0.55);
+    const heartGeo = new THREE.ExtrudeGeometry(hShape, { depth: 0.7, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.06 });
+    heartGeo.center();
+    const heartMesh = new THREE.Mesh(heartGeo, blueMat);
+    heartGroup.add(heartMesh);
+    // Белая нижняя полоса на сердце
+    const heartBottom = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.42, 0.86), whiteMat);
+    heartBottom.position.y = -0.32;
+    heartGroup.add(heartBottom);
+    signGroup.add(heartGroup);
+
+    // Буква F (центр x = 2.1)
+    addPart(0.7, 3.2, 1.3, 1.6);
+    addPart(1.8, 0.65, 2.2, 2.87);
+    addPart(1.4, 0.6, 2.0, 1.75);
+
+    // Буква T (центр x = 5.3)
+    addPart(2.4, 0.65, 5.3, 2.87);
+    addPart(0.75, 3.2, 5.3, 1.6);
+
+    // Три флагштока с бело-голубыми флагами позади стелы
+    [-3.2, -1.4, 0.4].forEach(fx => {
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 8.5, 8), poleMat);
+        pole.position.set(fx, 4.25, -1.8);
+        signGroup.add(pole);
+
+        const flagBlue = new THREE.Mesh(new THREE.BoxGeometry(0.45, 3.2, 0.05), blueMat);
+        flagBlue.position.set(fx + 0.25, 6.7, -1.8);
+        signGroup.add(flagBlue);
+
+        const flagWhite = new THREE.Mesh(new THREE.BoxGeometry(0.45, 3.2, 0.05), whiteMat);
+        flagWhite.position.set(fx + 0.7, 6.7, -1.8);
+        signGroup.add(flagWhite);
+    });
+
+    signGroup.position.set(posX, 0, posZ);
+    signGroup.rotation.y = rotY;
+    scene.add(signGroup);
+}
+
+createCitySign(18, -18, -Math.PI / 4);
 
 
 function animate(now) {
