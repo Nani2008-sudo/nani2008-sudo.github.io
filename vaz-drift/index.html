@@ -56,5 +56,160 @@
   <canvas id="minimap" width="140" height="140"></canvas>
   <div id="hint">Нажмите [F], чтобы сесть в ВАЗ-2107</div>
   <script type="module" src="./main.js"></script>
+  <!-- Мобильное сенсорное управление и кнопка возврата -->
+<style>
+    .back-site-btn {
+        position: fixed;
+        top: 12px;
+        left: 12px;
+        z-index: 9999;
+        background: rgba(20, 26, 40, 0.85);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        padding: 7px 12px;
+        border-radius: 12px;
+        font-size: 12px;
+        text-decoration: none;
+        font-family: Arial, sans-serif;
+    }
+
+    /* Поправляем наезд текста на узком экране телефона */
+    @media (max-width: 768px) {
+        body > div:first-of-type {
+            top: 48px !important;
+            max-width: 65vw !important;
+            font-size: 11px !important;
+        }
+    }
+
+    .mobile-controls {
+        display: none;
+        position: fixed;
+        bottom: 18px;
+        left: 0;
+        right: 0;
+        padding: 0 14px;
+        justify-content: space-between;
+        align-items: flex-end;
+        z-index: 9998;
+        pointer-events: none;
+        user-select: none;
+        -webkit-user-select: none;
+    }
+
+    @media (hover: none) and (pointer: coarse), (max-width: 900px) {
+        .mobile-controls {
+            display: flex;
+        }
+    }
+
+    .ctrl-group {
+        display: flex;
+        gap: 10px;
+        pointer-events: auto;
+    }
+
+    .ctrl-right {
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 8px;
+    }
+
+    .ctrl-row {
+        display: flex;
+        gap: 8px;
+    }
+
+    .touch-btn {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.16);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        color: #ffffff;
+        font-size: 18px;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        touch-action: none;
+        cursor: pointer;
+    }
+
+    .touch-btn:active, .touch-btn.pressed {
+        background: rgba(33, 150, 243, 0.75);
+        transform: scale(0.95);
+    }
+
+    .touch-btn.wide {
+        width: auto;
+        padding: 0 14px;
+        height: 44px;
+        font-size: 12px;
+    }
+</style>
+
+<a href="../index.html" class="back-site-btn">← На сайт</a>
+
+<div class="mobile-controls">
+    <!-- Левая рука: руль влево / вправо -->
+    <div class="ctrl-group">
+        <button type="button" class="touch-btn" data-key="KeyA" data-code="65" data-char="a">◀</button>
+        <button type="button" class="touch-btn" data-key="KeyD" data-code="68" data-char="d">▶</button>
+    </div>
+
+    <!-- Правая рука: доп. кнопки, ручник, тормоз и газ -->
+    <div class="ctrl-group ctrl-right">
+        <div class="ctrl-row">
+            <button type="button" class="touch-btn wide" data-key="KeyC" data-code="67" data-char="c">🎨 Цвет</button>
+            <button type="button" class="touch-btn wide" data-key="KeyF" data-code="70" data-char="f">🚪 Вход/Выход</button>
+        </div>
+        <div class="ctrl-row">
+            <button type="button" class="touch-btn wide" data-key="Space" data-code="32" data-char=" ">РУЧНИК</button>
+            <button type="button" class="touch-btn" data-key="KeyS" data-code="83" data-char="s">▼</button>
+            <button type="button" class="touch-btn" data-key="KeyW" data-code="87" data-char="w">▲</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function triggerKey(type, btn) {
+        const key = btn.getAttribute('data-char');
+        const code = btn.getAttribute('data-key');
+        const keyCode = Number(btn.getAttribute('data-code'));
+        const event = new KeyboardEvent(type, {
+            key: key,
+            code: code,
+            keyCode: keyCode,
+            which: keyCode,
+            bubbles: true
+        });
+        window.dispatchEvent(event);
+        document.dispatchEvent(event);
+    }
+
+    document.querySelectorAll('.touch-btn').forEach(btn => {
+        const press = (e) => {
+            e.preventDefault();
+            btn.classList.add('pressed');
+            triggerKey('keydown', btn);
+        };
+        const release = (e) => {
+            e.preventDefault();
+            btn.classList.remove('pressed');
+            triggerKey('keyup', btn);
+        };
+
+        btn.addEventListener('touchstart', press, { passive: false });
+        btn.addEventListener('touchend', release, { passive: false });
+        btn.addEventListener('touchcancel', release, { passive: false });
+        btn.addEventListener('mousedown', press);
+        btn.addEventListener('mouseup', release);
+        btn.addEventListener('mouseleave', release);
+    });
+</script>
+
 </body>
 </html>
