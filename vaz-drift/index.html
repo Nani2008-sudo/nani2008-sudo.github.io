@@ -74,13 +74,20 @@
     }
 
     /* Поправляем наезд текста на узком экране телефона */
-    @media (max-width: 768px) {
-        body > div:first-of-type {
-            top: 48px !important;
-            max-width: 65vw !important;
-            font-size: 11px !important;
+        @media (max-width: 900px) {
+        #hud-left {
+            display: none !important;
+        }
+        #minimap {
+            bottom: 165px !important;
+            width: 100px !important;
+            height: 100px !important;
+        }
+        #hud-bottom {
+            bottom: 165px !important;
         }
     }
+
 
     .mobile-controls {
         display: none;
