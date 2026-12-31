@@ -355,100 +355,171 @@ function createCitySign(posX = 18, posZ = -18, rotY = -Math.PI / 4) {
 }
 
 createCitySign(18, -18, -Math.PI / 4);
-// --- Объёмная 3D-стела «DRIFT» с сердечком и флагами (как на фото) ---
-function createCitySign(posX = 18, posZ = -18, rotY = -Math.PI / 4) {
-    const signGroup = new THREE.Group();
 
-    const baseMat = new THREE.MeshStandardMaterial({ color: 0x555b66, roughness: 0.9 });
-    const grassMat = new THREE.MeshStandardMaterial({ color: 0x2e7d32, roughness: 0.95 });
-    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf5f7fa, roughness: 0.35 });
-    const blueMat = new THREE.MeshStandardMaterial({ color: 0x2196f3, roughness: 0.35 });
-    const poleMat = new THREE.MeshStandardMaterial({ color: 0xd0d7de, metalness: 0.6, roughness: 0.3 });
+// --- Пасхалка: 3D-щит «WANTED» с фото друга, 5 звёздами и штампом «В РОЗЫСКЕ» ---
+function createWantedPoster(posX = -16, posZ = -18, rotY = Math.PI / 5) {
+    const posterCanvas = document.createElement('canvas');
+    posterCanvas.width = 512;
+    posterCanvas.height = 680;
+    const ctx = posterCanvas.getContext('2d');
 
-    // Зелёный холмик и бетонный постамент
-    const grass = new THREE.Mesh(new THREE.BoxGeometry(19, 0.4, 5.5), grassMat);
-    grass.position.y = 0.2;
-    signGroup.add(grass);
+    const texture = new THREE.CanvasTexture(posterCanvas);
 
-    const plinth = new THREE.Mesh(new THREE.BoxGeometry(16.5, 0.9, 2.2), baseMat);
-    plinth.position.y = 0.85;
-    signGroup.add(plinth);
+    // Функция отрисовки звезды (как в GTA)
+    function drawStar(cx, cy, spikes, outerRadius, innerRadius) {
+        let rot = Math.PI / 2 * 3;
+        let x = cx;
+        let y = cy;
+        const step = Math.PI / spikes;
 
-    // Вспомогательная функция для сборки объёмных букв из блоков
-    const depth = 1.1;
-    function addPart(w, h, x, y, mat = whiteMat) {
-        const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, depth), mat);
-        mesh.position.set(x, 1.3 + y, 0);
-        mesh.castShadow = true;
-        signGroup.add(mesh);
+        // Тень звезды
+        ctx.save();
+        ctx.translate(4, 3);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - outerRadius);
+        for (let i = 0; i < spikes; i++) {
+            x = cx + Math.cos(rot) * outerRadius;
+            y = cy + Math.sin(rot) * outerRadius;
+            ctx.lineTo(x, y);
+            rot += step;
+            x = cx + Math.cos(rot) * innerRadius;
+            y = cy + Math.sin(rot) * innerRadius;
+            ctx.lineTo(x, y);
+            rot += step;
+        }
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+        ctx.fill();
+        ctx.restore();
+
+        // Сама жёлтая звезда
+        rot = Math.PI / 2 * 3;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - outerRadius);
+        for (let i = 0; i < spikes; i++) {
+            x = cx + Math.cos(rot) * outerRadius;
+            y = cy + Math.sin(rot) * outerRadius;
+            ctx.lineTo(x, y);
+            rot += step;
+            x = cx + Math.cos(rot) * innerRadius;
+            y = cy + Math.sin(rot) * innerRadius;
+            ctx.lineTo(x, y);
+            rot += step;
+        }
+        ctx.closePath();
+        ctx.fillStyle = '#f5c518';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#1a1a1a';
+        ctx.stroke();
     }
 
-    // Буква D (центр x = -6.2)
-    addPart(0.7, 3.2, -7.1, 1.6);
-    addPart(1.4, 0.65, -6.2, 2.87);
-    addPart(1.4, 0.65, -6.2, 0.33);
-    addPart(0.7, 2.2, -5.3, 1.6);
+    function renderPoster(img) {
+        // 1. Фон состаренного пергамента WANTED
+        const grad = ctx.createRadialGradient(256, 340, 50, 256, 340, 420);
+        grad.addColorStop(0, '#f3e2b8');
+        grad.addColorStop(0.7, '#d9bc82');
+        grad.addColorStop(1, '#a68346');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 512, 680);
 
-    // Буква R (центр x = -3.1)
-    addPart(0.7, 3.2, -4.0, 1.6);
-    addPart(1.5, 0.65, -3.1, 2.87);
-    addPart(1.5, 0.6, -3.1, 1.7);
-    addPart(0.7, 1.3, -2.2, 2.3);
-    const rLeg = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.7, depth), whiteMat);
-    rLeg.position.set(-2.5, 1.3 + 0.8, 0);
-    rLeg.rotation.z = 0.42;
-    signGroup.add(rLeg);
+        // Тёмная рамка по краям плаката
+        ctx.strokeStyle = '#5c3c16';
+        ctx.lineWidth = 14;
+        ctx.strokeRect(14, 14, 484, 652);
 
-    // Буква I (центр x = -0.5)
-    addPart(0.85, 2.5, -0.5, 1.25);
+        // 2. Заголовок WANTED сверху
+        ctx.fillStyle = '#3b1c0a';
+        ctx.font = 'bold 84px Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('WANTED', 256, 105);
 
-    // Сердечко над буквой I (белый низ + синий верх, как на фото)
-    const heartGroup = new THREE.Group();
-    heartGroup.position.set(-0.5, 1.3 + 3.45, 0);
-    const hShape = new THREE.Shape();
-    hShape.moveTo(0, -0.55);
-    hShape.bezierCurveTo(-0.85, 0.05, -0.75, 0.85, 0, 0.4);
-    hShape.bezierCurveTo(0.75, 0.85, 0.85, 0.05, 0, -0.55);
-    const heartGeo = new THREE.ExtrudeGeometry(hShape, { depth: 0.7, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.06 });
-    heartGeo.center();
-    const heartMesh = new THREE.Mesh(heartGeo, blueMat);
-    heartGroup.add(heartMesh);
-    // Белая нижняя полоса на сердце
-    const heartBottom = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.42, 0.86), whiteMat);
-    heartBottom.position.y = -0.32;
-    heartGroup.add(heartBottom);
-    signGroup.add(heartGroup);
+        // 3. Фотография друга по центру (обрезаем лишние края скриншота, оставляя портрет)
+                const boxX = 56, boxY = 128, boxW = 400, boxH = 350;
+        ctx.fillStyle = '#1b2230';
+        ctx.fillRect(boxX, boxY, boxW, boxH);
 
-    // Буква F (центр x = 2.1)
-    addPart(0.7, 3.2, 1.3, 1.6);
-    addPart(1.8, 0.65, 2.2, 2.87);
-    addPart(1.4, 0.6, 2.0, 1.75);
+        if (img) {
+            const cropW = img.width * 0.48;
+            const cropH = img.height * 0.85;
+            const cropX = (img.width - cropW) / 2;
+            const cropY = img.height * 0.15;
+            ctx.drawImage(img, cropX, cropY, cropW, cropH, boxX, boxY, boxW, boxH);
+        }
 
-    // Буква T (центр x = 5.3)
-    addPart(2.4, 0.65, 5.3, 2.87);
-    addPart(0.75, 3.2, 5.3, 1.6);
+        ctx.strokeStyle = '#3b1c0a';
+        ctx.lineWidth = 6;
+        ctx.strokeRect(boxX, boxY, boxW, boxH);
 
-    // Три флагштока с бело-голубыми флагами позади стелы
-    [-3.2, -1.4, 0.4].forEach(fx => {
-        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 8.5, 8), poleMat);
-        pole.position.set(fx, 4.25, -1.8);
-        signGroup.add(pole);
+        // Имя и фамилия под фотографией
+        ctx.fillStyle = '#3b1c0a';
+        ctx.font = 'bold 34px Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Михаил Берегов', 256, 524);
 
-        const flagBlue = new THREE.Mesh(new THREE.BoxGeometry(0.45, 3.2, 0.05), blueMat);
-        flagBlue.position.set(fx + 0.25, 6.7, -1.8);
-        signGroup.add(flagBlue);
+        for (let i = 0; i < 5; i++) {
+            drawStar(86 + i * 85, 595, 5, 34, 15);
+        }
 
-        const flagWhite = new THREE.Mesh(new THREE.BoxGeometry(0.45, 3.2, 0.05), whiteMat);
-        flagWhite.position.set(fx + 0.7, 6.7, -1.8);
-        signGroup.add(flagWhite);
+
+        // 5. Красный диагональный штамп «В РОЗЫСКЕ» по всей табличке
+        ctx.save();
+        ctx.translate(256, 355);
+        ctx.rotate(-0.42); // Наклон по диагонали
+        ctx.strokeStyle = 'rgba(215, 25, 25, 0.88)';
+        ctx.lineWidth = 10;
+        ctx.strokeRect(-235, -52, 470, 104);
+
+        ctx.fillStyle = 'rgba(215, 25, 25, 0.88)';
+        ctx.font = 'bold 64px Impact, Arial Black, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('В РОЗЫСКЕ', 0, 4);
+        ctx.restore();
+
+        texture.needsUpdate = true;
+    }
+
+    // Сначала рисуем плакат без фото, потом подгружаем friend.jpg
+    renderPoster(null);
+    const friendImg = new Image();
+    friendImg.src = './friend.jpg'; // Если файл PNG — поменяй на './friend.png'
+    friendImg.onload = () => renderPoster(friendImg);
+
+    // Собираем 3D-стенд на двух столбах
+    const group = new THREE.Group();
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0x4e342e, roughness: 0.9 });
+    const posterMat = new THREE.MeshStandardMaterial({ map: texture, roughness: 0.6 });
+
+    // Левый и правый столбы
+    [-1.75, 1.75].forEach(px => {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 6.2, 8), woodMat);
+        post.position.set(px, 3.1, 0);
+        group.add(post);
     });
 
-    signGroup.position.set(posX, 0, posZ);
-    signGroup.rotation.y = rotY;
-    scene.add(signGroup);
+    // Деревянная подложка щита
+    const backing = new THREE.Mesh(new THREE.BoxGeometry(3.8, 4.9, 0.18), woodMat);
+    backing.position.set(0, 3.8, 0);
+    group.add(backing);
+
+    // Лицевая сторона с плакатом WANTED
+    const front = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 4.7), posterMat);
+    front.position.set(0, 3.8, 0.1);
+    group.add(front);
+
+    // Обратная сторона с тем же плакатом (чтобы читалось с обеих сторон дороги)
+    const back = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 4.7), posterMat);
+    back.position.set(0, 3.8, -0.1);
+    back.rotation.y = Math.PI;
+    group.add(back);
+
+    group.position.set(posX, 0, posZ);
+    group.rotation.y = rotY;
+    scene.add(group);
 }
 
-createCitySign(18, -18, -Math.PI / 4);
+createWantedPoster(-16, -18, Math.PI / 5);
 
 
 function animate(now) {
