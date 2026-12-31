@@ -622,3 +622,8 @@ body {
     max-height: calc(100vh - 90px);
     object-fit: contain;
 }
+
+.game-link-btn {
+    text-decoration: none;
+    box-sizing: border-box;
+}
