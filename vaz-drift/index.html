@@ -216,6 +216,156 @@
         btn.addEventListener('mouseup', release);
         btn.addEventListener('mouseleave', release);
     });
+
+        // --- Поддержка пульта Smart TV ---
+    const tvKeyMap = {
+        'Enter': { key: ' ', code: 'Space', keyCode: 32 },      // Кнопка ОК / Центр пульта -> Ручник
+        'NumpadEnter': { key: ' ', code: 'Space', keyCode: 32 },
+        'Digit1': { key: 'f', code: 'KeyF', keyCode: 70 },     // Кнопка 1 -> Вход/Выход из авто
+        'Digit2': { key: 'c', code: 'KeyC', keyCode: 67 },     // Кнопка 2 -> Смена цвета
+        'ColorF0Red': { key: ' ', code: 'Space', keyCode: 32 }, // Красная кнопка пульта -> Ручник
+        'ColorF1Green': { key: 'f', code: 'KeyF', keyCode: 70 }, // Зелёная кнопка -> Вход/Выход
+        'ColorF2Yellow': { key: 'c', code: 'KeyC', keyCode: 67 } // Жёлтая кнопка -> Смена цвета
+    };
+
+    ['keydown', 'keyup'].forEach(eventType => {
+        window.addEventListener(eventType, (e) => {
+            // Запрещаем браузеру ТВ прокручивать страницу или переводить фокус стрелками
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter'].includes(e.code)) {
+                e.preventDefault();
+            }
+
+            // Кнопка 0 на пульте -> Возврат на главный сайт
+            if (eventType === 'keydown' && e.code === 'Digit0') {
+                window.location.href = '../index.html';
+                return;
+            }
+
+            const mapped = tvKeyMap[e.code];
+            if (mapped && !e.isSynthetic) {
+                const synthEvent = new KeyboardEvent(eventType, {
+                    key: mapped.key,
+                    code: mapped.code,
+                    keyCode: mapped.keyCode,
+                    which: mapped.keyCode,
+                    bubbles: true
+                });
+                synthEvent.isSynthetic = true;
+                window.dispatchEvent(synthEvent);
+                document.dispatchEvent(synthEvent);
+            }
+        }, { passive: false });
+    });
+
+</script>
+
+<!-- Сворачиваемая подсказка для пульта Smart TV -->
+<style>
+    .tv-help-box {
+        position: fixed;
+        top: 120px;
+        right: 14px;
+        z-index: 9998;
+        background: rgba(20, 26, 40, 0.85);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-radius: 14px;
+        padding: 10px 14px;
+        color: #ffffff;
+        font-family: Arial, sans-serif;
+        font-size: 12px;
+        line-height: 1.5;
+        max-width: 230px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* На телефонах и планшетах подсказка для пульта не показывается */
+    @media (hover: none) and (pointer: coarse), (max-width: 900px) {
+        .tv-help-box,
+        .tv-help-toggle {
+            display: none !important;
+        }
+    }
+
+    .tv-help-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-weight: bold;
+        color: #4da6ff;
+        margin-bottom: 6px;
+        gap: 10px;
+    }
+
+    .tv-close-btn {
+        background: rgba(255, 255, 255, 0.14);
+        border: none;
+        color: #fff;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        font-size: 11px;
+        cursor: pointer;
+    }
+
+    .tv-help-box.hidden {
+        display: none;
+    }
+
+    .tv-help-toggle {
+        position: fixed;
+        top: 120px;
+        right: 14px;
+        z-index: 9998;
+        background: rgba(20, 26, 40, 0.85);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        color: #fff;
+        padding: 7px 12px;
+        border-radius: 12px;
+        font-size: 12px;
+        cursor: pointer;
+        font-family: Arial, sans-serif;
+    }
+
+    .tv-help-toggle.hidden {
+        display: none;
+    }
+</style>
+
+<button type="button" id="tvHelpOpenBtn" class="tv-help-toggle hidden">📺 Пульт ТВ</button>
+
+<div id="tvHelpBox" class="tv-help-box">
+    <div class="tv-help-header">
+        <span>📺 Управление с пульта</span>
+        <button type="button" id="tvHelpCloseBtn" class="tv-close-btn" title="Свернуть">✕</button>
+    </div>
+    <div><b>▲ ▼ ◀ ▶</b> — газ, тормоз, руль</div>
+    <div><b>ОК</b> (или <b>Красная</b>) — ручник</div>
+    <div><b>1</b> (или <b>Зелёная</b>) — вход/выход</div>
+    <div><b>2</b> (или <b>Жёлтая</b>) — цвет авто</div>
+    <div><b>0</b> — вернуться на сайт</div>
+</div>
+
+<script>
+    const tvHelpBox = document.getElementById('tvHelpBox');
+    const tvHelpOpenBtn = document.getElementById('tvHelpOpenBtn');
+    const tvHelpCloseBtn = document.getElementById('tvHelpCloseBtn');
+
+    function toggleTvHelp() {
+        tvHelpBox.classList.toggle('hidden');
+        tvHelpOpenBtn.classList.toggle('hidden');
+    }
+
+    if (tvHelpCloseBtn && tvHelpOpenBtn) {
+        tvHelpCloseBtn.addEventListener('click', toggleTvHelp);
+        tvHelpOpenBtn.addEventListener('click', toggleTvHelp);
+    }
+
+    // Кнопка 9 на пульте тоже сворачивает/разворачивает эту подсказку
+    window.addEventListener('keydown', (e) => {
+        if (e.code === 'Digit9') toggleTvHelp();
+    });
 </script>
 
 </body>
