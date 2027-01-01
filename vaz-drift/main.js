@@ -666,6 +666,97 @@ function createUniversam(posX = 85, posZ = -75, rotY = -Math.PI / 2) {
 // Ставим в стороне от центра (x = 85, z = -75)
 createUniversam(85, -75, -Math.PI / 2);
 
+// --- Пасхалка: 3D-билборд «Мечта каждого игрока в MadOut2» ---
+function createMadOutBillboard(posX = 0, posZ = -34, rotY = 0) {
+    const boardCanvas = document.createElement('canvas');
+    boardCanvas.width = 1024;
+    boardCanvas.height = 680;
+    const ctx = boardCanvas.getContext('2d');
+    const texture = new THREE.CanvasTexture(boardCanvas);
+
+    function renderBoard(img) {
+        // 1. Тёмно-изумрудный фон в стиле интерфейса MadOut2
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, 680);
+        bgGrad.addColorStop(0, '#121b22');
+        bgGrad.addColorStop(1, '#090e12');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, 1024, 680);
+
+        // 2. Картинка (обрезаем лишнюю кнопку «Закрыть» снизу и зелёную точку сверху)
+        const imgX = 24, imgY = 24, imgW = 976, imgH = 515;
+        ctx.fillStyle = '#0d1419';
+        ctx.fillRect(imgX, imgY, imgW, imgH);
+
+        if (img) {
+            const cropX = img.width * 0.08;
+            const cropY = img.height * 0.12;
+            const cropW = img.width * 0.84;
+            const cropH = img.height * 0.72;
+            ctx.drawImage(img, cropX, cropY, cropW, cropH, imgX, imgY, imgW, imgH);
+        }
+
+        // Светящаяся зелёная рамка вокруг картинки
+        ctx.strokeStyle = '#4caf50';
+        ctx.lineWidth = 6;
+        ctx.strokeRect(imgX, imgY, imgW, imgH);
+
+        // 3. Плашка с текстом снизу
+        ctx.fillStyle = 'rgba(20, 32, 26, 0.95)';
+        ctx.fillRect(24, 555, 976, 100);
+        ctx.strokeStyle = '#66bb6a';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(24, 555, 976, 100);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 42px Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Мечта каждого игрока в MadOut2', 512, 606);
+
+        texture.needsUpdate = true;
+    }
+
+    renderBoard(null);
+    const dreamImg = new Image();
+    dreamImg.src = './dream.jpg'; // Если файл PNG — поменяй на './dream.png'
+    dreamImg.onload = () => renderBoard(dreamImg);
+
+    // Собираем 3D-билборд на металлической опоре
+    const group = new THREE.Group();
+    const metalMat = new THREE.MeshStandardMaterial({ color: 0x263238, metalness: 0.6, roughness: 0.4 });
+    // MeshBasicMaterial, чтобы экран билборда ярко светился даже в темноте
+    const screenMat = new THREE.MeshBasicMaterial({ map: texture });
+
+    // Центральная массивная опора
+        // Центральная массивная опора (заканчивается ровно под щитом на высоте 3.65)
+    const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 3.65, 12), metalMat);
+    pillar.position.set(0, 1.825, 0);
+    group.add(pillar);
+
+    // Рама билборда
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(8.4, 5.6, 0.3), metalMat);
+    frame.position.set(0, 6.4, 0);
+    group.add(frame);
+
+    // Лицевой и обратный экраны вынесены вперёд на 0.22, чтобы рама не перекрывала картинку
+    const frontScreen = new THREE.Mesh(new THREE.PlaneGeometry(8.0, 5.2), screenMat);
+    frontScreen.position.set(0, 6.4, 0.22);
+    group.add(frontScreen);
+
+    const backScreen = new THREE.Mesh(new THREE.PlaneGeometry(8.0, 5.2), screenMat);
+    backScreen.position.set(0, 6.4, -0.22);
+    backScreen.rotation.y = Math.PI;
+    group.add(backScreen);
+
+    group.position.set(posX, 0, posZ);
+    group.rotation.y = rotY;
+    scene.add(group);
+}
+
+// Ставим на обочину/газон у дальнего квартала (не на проезжей части)
+createMadOutBillboard(-72, 68, Math.PI / 4);
+
+
 
 function animate(now) {
   requestAnimationFrame(animate);
