@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Gold Runner 3D</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <a href="../index.html" class="back-btn">← На сайт</a>
+
+  <div class="hud-top">
+    <div class="stat-box">
+      <div class="stat-label">Золото</div>
+      <div class="stat-val" id="goldVal">0</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Счёт</div>
+      <div class="stat-val" id="scoreVal">0</div>
+    </div>
+  </div>
+
+  <div id="overlay">
+    <h1 id="overTitle">🏃 Gold Runner 3D</h1>
+    <p id="overDesc">
+      Уклоняйся от поездов, перепрыгивай барьеры и собирай золотые слитки!<br>
+      <b>ПК:</b> стрелки или W A S D &nbsp;|&nbsp; <b>Телефон:</b> свайпы
+    </p>
+    <div class="best-badge" id="bestText">Рекорд: 0</div>
+    <button id="startBtn">ИГРАТЬ</button>
+  </div>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
