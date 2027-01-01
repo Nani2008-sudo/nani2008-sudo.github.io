@@ -109,18 +109,48 @@
   #online-status { margin-top: 6px; color: #74b9ff; font-size: 11px; line-height: 1.35; }
 </style>
 
+<button type="button" id="onlineOpenBtn" style="display:none; position:fixed; top:52px; left:12px; z-index:9999; background:rgba(18,24,36,0.88); border:1px solid rgba(255,255,255,0.25); color:#fff; padding:7px 12px; border-radius:12px; font-size:12px; font-family:Arial,sans-serif;">🌐 Онлайн</button>
+
 <div id="online-panel">
-  <div style="font-weight: bold; color: #4da6ff; margin-bottom: 4px;">🌐 Онлайн-дрифт (P2P)</div>
-  <input type="text" id="playerNick" placeholder="Твой ник (напр. NaniAgent)" maxlength="14">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+    <span style="font-weight: bold; color: #4da6ff;">🌐 Онлайн-дрифт (P2P)</span>
+    <button type="button" id="onlineCloseBtn" style="background:rgba(255,255,255,0.15); border:none; color:#fff; width:22px; height:22px; border-radius:50%; font-size:11px; cursor:pointer;">✕</button>
+  </div>
+  <input type="text" id="playerNick" placeholder="Твой ник" maxlength="14">
   <div class="onl-row">
     <button type="button" id="hostRoomBtn" class="onl-btn green">Создать комнату</button>
   </div>
   <div class="onl-row">
-    <input type="text" id="joinCodeInput" placeholder="Код друга (4 цифры)" maxlength="6" style="margin:0;">
+    <input type="text" id="joinCodeInput" placeholder="Код (4 цифры)" maxlength="6" style="margin:0;">
     <button type="button" id="joinRoomBtn" class="onl-btn">Войти</button>
   </div>
-  <div id="online-status">Выбери «Создать» или введи код друга</div>
+  <div id="online-status">Выбери «Создать» или введи код</div>
 </div>
+
+<script>
+  const onlPanel = document.getElementById('online-panel');
+  const onlOpenBtn = document.getElementById('onlineOpenBtn');
+  const onlCloseBtn = document.getElementById('onlineCloseBtn');
+
+  if (onlCloseBtn && onlOpenBtn) {
+    onlCloseBtn.addEventListener('click', () => {
+      onlPanel.style.display = 'none';
+      onlOpenBtn.style.display = 'block';
+    });
+    onlOpenBtn.addEventListener('click', () => {
+      onlPanel.style.display = 'block';
+      onlOpenBtn.style.display = 'none';
+    });
+  }
+
+  // При нажатии на любую игровую кнопку убираем фокус с полей ввода, чтобы не вылезала клавиатура
+  document.addEventListener('touchstart', (e) => {
+    if (!e.target.closest('#online-panel') && document.activeElement) {
+      document.activeElement.blur();
+    }
+  }, { passive: true });
+</script>
+
 
   <script type="module" src="./main.js"></script>
   <!-- Мобильное сенсорное управление и кнопка возврата -->
