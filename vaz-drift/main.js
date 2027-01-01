@@ -848,7 +848,6 @@ if (isOnlineMode) {
         });
     }
 
-    hostBtn.addEventListener('click', () => {
             const stunPrefix = ['stun:', 'stun.l.', 'google', '.com:19302'].join('');
     const peerConfig = {
         debug: 1,
