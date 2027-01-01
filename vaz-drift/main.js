@@ -756,6 +756,143 @@ function createMadOutBillboard(posX = 0, posZ = -34, rotY = 0) {
 // Ставим на обочину/газон у дальнего квартала (не на проезжей части)
 createMadOutBillboard(-72, 68, Math.PI / 4);
 
+// --- Бесплатный P2P Онлайн-режим по коду комнаты ---
+const isOnlineMode = new URLSearchParams(window.location.search).get('mode') === 'online';
+const remotePlayers = {};
+
+function createRemoteCarMesh(nick, colorHex) {
+    const group = new THREE.Group();
+    const rPaint = new THREE.MeshStandardMaterial({ color: colorHex || 0x0984e3, roughness: 0.22, metalness: 0.35 });
+
+    const rLower = new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.52, 4.18), rPaint);
+    rLower.position.y = 0.44;
+    const rCabin = new THREE.Mesh(new THREE.BoxGeometry(1.46, 0.48, 2.02), rPaint);
+    rCabin.position.set(0, 0.92, -0.15);
+    const rSpoiler = new THREE.Mesh(new THREE.BoxGeometry(1.54, 0.13, 0.22), blackMat);
+    rSpoiler.position.set(0, 0.77, -1.98);
+    rSpoiler.rotation.x = 0.28;
+    const rGlassF = new THREE.Mesh(new THREE.PlaneGeometry(1.36, 0.44), glassMat);
+    rGlassF.position.set(0, 0.93, 0.87);
+    rGlassF.rotation.x = -0.22;
+    group.add(rLower, rCabin, rSpoiler, rGlassF);
+
+    [[-0.84, 0.34, 1.32], [0.84, 0.34, 1.32], [-0.84, 0.34, -1.32], [0.84, 0.34, -1.32]].forEach(([wx, wy, wz]) => {
+        const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.22, 16), blackMat);
+        tire.rotation.z = Math.PI / 2;
+        tire.position.set(wx, wy, wz);
+        group.add(tire);
+    });
+
+    const nCanvas = document.createElement('canvas');
+    nCanvas.width = 256;
+    nCanvas.height = 64;
+    const nCtx = nCanvas.getContext('2d');
+    nCtx.fillStyle = 'rgba(15, 20, 30, 0.75)';
+    nCtx.fillRect(10, 10, 236, 44);
+    nCtx.fillStyle = '#ffffff';
+    nCtx.font = 'bold 26px Arial';
+    nCtx.textAlign = 'center';
+    nCtx.textBaseline = 'middle';
+    nCtx.fillText(nick || 'Игрок', 128, 33);
+
+    const nTex = new THREE.CanvasTexture(nCanvas);
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: nTex }));
+    sprite.position.set(0, 2.0, 0);
+    sprite.scale.set(2.8, 0.7, 1);
+    group.add(sprite);
+
+    scene.add(group);
+    return { group, rPaint };
+}
+
+if (isOnlineMode) {
+    const panel = document.getElementById('online-panel');
+    const statusEl = document.getElementById('online-status');
+    const nickInput = document.getElementById('playerNick');
+    const hostBtn = document.getElementById('hostRoomBtn');
+    const joinBtn = document.getElementById('joinRoomBtn');
+    const codeInput = document.getElementById('joinCodeInput');
+
+    if (panel) panel.style.display = 'block';
+
+    let peer = null;
+    const connections = [];
+
+    function setupConnection(conn) {
+        connections.push(conn);
+        conn.on('data', (data) => {
+            if (!data || !data.id) return;
+            connections.forEach(c => {
+                if (c !== conn && c.open) c.send(data);
+            });
+
+            if (!remotePlayers[data.id]) {
+                const created = createRemoteCarMesh(data.nick, data.color);
+                remotePlayers[data.id] = {
+                    ...created,
+                    targetX: data.x,
+                    targetZ: data.z,
+                    targetYaw: data.yaw
+                };
+                statusEl.textContent = `В сети игроков: ${Object.keys(remotePlayers).length + 1}`;
+            }
+            const rp = remotePlayers[data.id];
+            rp.targetX = data.x;
+            rp.targetZ = data.z;
+            rp.targetYaw = data.yaw;
+            if (data.color) rp.rPaint.color.setHex(data.color);
+        });
+
+        conn.on('close', () => {
+            statusEl.textContent = 'Один из игроков вышел';
+        });
+    }
+
+    hostBtn.addEventListener('click', () => {
+        const roomCode = String(Math.floor(1000 + Math.random() * 9000));
+        statusEl.textContent = 'Создание комнаты...';
+        peer = new Peer('nani-drift-' + roomCode);
+        peer.on('open', () => {
+            statusEl.innerHTML = `Комната создана! Код для друзей: <b style="color:#2ecc71; font-size:14px;">${roomCode}</b>`;
+        });
+        peer.on('connection', setupConnection);
+        peer.on('error', () => {
+            statusEl.textContent = 'Ошибка сети, попробуй ещё раз';
+        });
+    });
+
+    joinBtn.addEventListener('click', () => {
+        const code = codeInput.value.trim();
+        if (!code) return;
+        statusEl.textContent = 'Подключение...';
+        peer = new Peer();
+        peer.on('open', () => {
+            const conn = peer.connect('nani-drift-' + code);
+            conn.on('open', () => {
+                statusEl.innerHTML = `Подключено к комнате <b style="color:#2ecc71;">${code}</b>!`;
+                setupConnection(conn);
+            });
+            conn.on('error', () => {
+                statusEl.textContent = 'Не удалось найти комнату ' + code;
+            });
+        });
+    });
+
+    setInterval(() => {
+        if (!peer || !peer.id || connections.length === 0) return;
+        const payload = {
+            id: peer.id,
+            nick: (nickInput.value.trim() || 'Дрифтер'),
+            x: car.x,
+            z: car.z,
+            yaw: car.yaw,
+            color: carColors[colorIdx]
+        };
+        connections.forEach(c => {
+            if (c.open) c.send(payload);
+        });
+    }, 50);
+}
 
 
 function animate(now) {
@@ -763,6 +900,13 @@ function animate(now) {
   const dt = Math.min((now - lastTime) / 1000, 0.05);
   lastTime = now;
   frame++;
+
+    Object.values(remotePlayers).forEach(rp => {
+    rp.group.position.x += (rp.targetX - rp.group.position.x) * 0.25;
+    rp.group.position.z += (rp.targetZ - rp.group.position.z) * 0.25;
+    rp.group.rotation.y = rp.targetYaw;
+  });
+
 
   const fwdX = Math.sin(car.yaw);
   const fwdZ = Math.cos(car.yaw);
