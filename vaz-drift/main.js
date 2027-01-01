@@ -914,6 +914,141 @@ if (isOnlineMode) {
     }, 50);
 }
 
+// --- Парк со Статуей Свободы, фонтаном, деревьями и скамейками (в стороне от центра и дорог) ---
+function createLibertyPark(posX = 76, posZ = 72, rotY = -Math.PI / 4) {
+    const parkGroup = new THREE.Group();
+
+    const grassMat = new THREE.MeshStandardMaterial({ color: 0x2e7d32, roughness: 0.95 });
+    const pathMat = new THREE.MeshStandardMaterial({ color: 0x9e9e9e, roughness: 0.85 });
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0xbdbdbd, roughness: 0.7 });
+    const waterMat = new THREE.MeshStandardMaterial({ color: 0x29b6f6, roughness: 0.15, metalness: 0.2 });
+    const copperMat = new THREE.MeshStandardMaterial({ color: 0x4db6ac, roughness: 0.45, metalness: 0.25 });
+    const flameMat = new THREE.MeshBasicMaterial({ color: 0xffca28 });
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5d4037, roughness: 0.9 });
+    const leafMat = new THREE.MeshStandardMaterial({ color: 0x1b5e20, roughness: 0.85 });
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0x8d6e63, roughness: 0.8 });
+
+    // 1. Зелёная поляна парка (внутри квартала, не залезая на дороги)
+    const lawn = new THREE.Mesh(new THREE.BoxGeometry(26, 0.24, 26), grassMat);
+    lawn.position.y = 0.12;
+    parkGroup.add(lawn);
+
+    // 2. Крестообразные пешеходные дорожки
+    const path1 = new THREE.Mesh(new THREE.BoxGeometry(25.6, 0.28, 3.2), pathMat);
+    path1.position.y = 0.14;
+    parkGroup.add(path1);
+
+    const path2 = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.28, 25.6), pathMat);
+    path2.position.y = 0.14;
+    parkGroup.add(path2);
+
+    // 3. Круглый фонтан перед статуей
+    const fountainRim = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.6, 0.65, 20), stoneMat);
+    fountainRim.position.set(0, 0.45, 5.2);
+    parkGroup.add(fountainRim);
+
+    const fountainWater = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 3.0, 0.7, 20), waterMat);
+    fountainWater.position.set(0, 0.46, 5.2);
+    parkGroup.add(fountainWater);
+
+    const fountainJet = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.45, 1.8, 10), waterMat);
+    fountainJet.position.set(0, 1.3, 5.2);
+    parkGroup.add(fountainJet);
+
+    // 4. Каменный постамент Статуи Свободы
+    const step1 = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.7, 6.2), stoneMat);
+    step1.position.set(0, 0.55, -2.5);
+    parkGroup.add(step1);
+
+    const pedestal = new THREE.Mesh(new THREE.BoxGeometry(4.2, 4.4, 4.2), stoneMat);
+    pedestal.position.set(0, 3.1, -2.5);
+    parkGroup.add(pedestal);
+
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.5, 4.8), stoneMat);
+    cap.position.set(0, 5.5, -2.5);
+    parkGroup.add(cap);
+
+    // 5. Статуя Свободы (окисленная бирюзовая медь)
+    const statue = new THREE.Group();
+    statue.position.set(0, 5.75, -2.5);
+
+    const robe = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.45, 5.6, 14), copperMat);
+    robe.position.y = 2.8;
+    statue.add(robe);
+
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.58, 14, 14), copperMat);
+    head.position.y = 6.15;
+    statue.add(head);
+
+    for (let i = -3; i <= 3; i++) {
+        const angle = i * 0.36;
+        const spike = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.75, 6), copperMat);
+        spike.position.set(Math.sin(angle) * 0.65, 6.55 + Math.cos(angle) * 0.25, 0.22);
+        spike.rotation.z = -angle;
+        spike.rotation.x = 0.25;
+        statue.add(spike);
+    }
+
+    const leftArm = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 2.0, 8), copperMat);
+    leftArm.position.set(-1.0, 4.4, 0.3);
+    leftArm.rotation.z = 0.45;
+    leftArm.rotation.x = -0.35;
+    statue.add(leftArm);
+
+    const tablet = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.15, 0.22), copperMat);
+    tablet.position.set(-1.25, 4.1, 0.65);
+    tablet.rotation.y = 0.3;
+    statue.add(tablet);
+
+    const rightArm = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.25, 3.2, 8), copperMat);
+    rightArm.position.set(1.15, 6.4, 0.15);
+    rightArm.rotation.z = -0.22;
+    statue.add(rightArm);
+
+    const torchHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.1, 0.9, 8), copperMat);
+    torchHandle.position.set(1.5, 8.1, 0.15);
+    statue.add(torchHandle);
+
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.75, 10), flameMat);
+    flame.position.set(1.5, 8.85, 0.15);
+    statue.add(flame);
+
+    parkGroup.add(statue);
+
+    // 6. Деревья и скамейки по углам сквера
+    const treeCoords = [
+        [-9.2, -9.2], [9.2, -9.2], [-9.2, 9.2], [9.2, 9.2],
+        [-9.2, -3.5], [9.2, -3.5], [-6.5, 9.2], [6.5, 9.2]
+    ];
+    treeCoords.forEach(([tx, tz]) => {
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.32, 2.2, 8), trunkMat);
+        trunk.position.set(tx, 1.2, tz);
+        parkGroup.add(trunk);
+
+        const crown1 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.7, 1), leafMat);
+        crown1.position.set(tx, 3.2, tz);
+        parkGroup.add(crown1);
+
+        const crown2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.2, 1), leafMat);
+        crown2.position.set(tx + 0.4, 4.4, tz - 0.3);
+        parkGroup.add(crown2);
+    });
+
+    [[-4.8, 3.2, 0], [4.8, 3.2, 0], [-4.8, 7.2, Math.PI], [4.8, 7.2, Math.PI]].forEach(([bx, bz, bry]) => {
+        const bench = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.45, 0.7), woodMat);
+        bench.position.set(bx, 0.45, bz);
+        bench.rotation.y = bry;
+        parkGroup.add(bench);
+    });
+
+    parkGroup.position.set(posX, 0, posZ);
+    parkGroup.rotation.y = rotY;
+    scene.add(parkGroup);
+}
+
+// Ставим парк в правом нижнем квартале (не на дороге и не в центре)
+createLibertyPark(76, 72, -Math.PI / 4);
+
 
 function animate(now) {
   requestAnimationFrame(animate);
