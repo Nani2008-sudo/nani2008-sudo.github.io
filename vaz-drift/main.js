@@ -1047,7 +1047,7 @@ function createLibertyPark(posX = 76, posZ = 72, rotY = -Math.PI / 4) {
 }
 
 // Ставим парк в правом нижнем квартале (не на дороге и не в центре)
-createLibertyPark(76, 72, -Math.PI / 4);
+createLibertyPark(42, 42, 0);
 
 
 function animate(now) {
