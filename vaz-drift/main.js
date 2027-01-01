@@ -849,23 +849,40 @@ if (isOnlineMode) {
     }
 
     hostBtn.addEventListener('click', () => {
+            const stunPrefix = ['stun:', 'stun.l.', 'google', '.com:19302'].join('');
+    const peerConfig = {
+        debug: 1,
+        config: {
+            iceServers: [{ urls: stunPrefix }]
+        }
+    };
+
+    hostBtn.addEventListener('click', () => {
+        if (typeof Peer === 'undefined') {
+            statusEl.textContent = 'Библиотека ещё грузится, нажми через 2 сек';
+            return;
+        }
         const roomCode = String(Math.floor(1000 + Math.random() * 9000));
         statusEl.textContent = 'Создание комнаты...';
-        peer = new Peer('nani-drift-' + roomCode);
+        peer = new Peer('nani-drift-' + roomCode, peerConfig);
         peer.on('open', () => {
-            statusEl.innerHTML = `Комната создана! Код для друзей: <b style="color:#2ecc71; font-size:14px;">${roomCode}</b>`;
+            statusEl.innerHTML = `Комната создана! Код: <b style="color:#2ecc71; font-size:15px;">${roomCode}</b>`;
         });
         peer.on('connection', setupConnection);
-        peer.on('error', () => {
-            statusEl.textContent = 'Ошибка сети, попробуй ещё раз';
+        peer.on('error', (err) => {
+            statusEl.textContent = 'Ошибка: ' + (err.type || 'нет связи с сервером');
         });
     });
 
     joinBtn.addEventListener('click', () => {
+        if (typeof Peer === 'undefined') {
+            statusEl.textContent = 'Библиотека ещё грузится, нажми через 2 сек';
+            return;
+        }
         const code = codeInput.value.trim();
         if (!code) return;
         statusEl.textContent = 'Подключение...';
-        peer = new Peer();
+        peer = new Peer(peerConfig);
         peer.on('open', () => {
             const conn = peer.connect('nani-drift-' + code);
             conn.on('open', () => {
@@ -876,7 +893,11 @@ if (isOnlineMode) {
                 statusEl.textContent = 'Не удалось найти комнату ' + code;
             });
         });
+        peer.on('error', (err) => {
+            statusEl.textContent = 'Ошибка: ' + (err.type || 'нет связи с сервером');
+        });
     });
+
 
     setInterval(() => {
         if (!peer || !peer.id || connections.length === 0) return;
