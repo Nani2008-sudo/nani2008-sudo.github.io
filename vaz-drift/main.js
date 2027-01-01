@@ -521,6 +521,151 @@ function createWantedPoster(posX = -16, posZ = -18, rotY = Math.PI / 5) {
 
 createWantedPoster(-16, -18, Math.PI / 5);
 
+// --- Советский «УНИВЕРСАМ» с красной стелой (в стороне от центра) ---
+function createUniversam(posX = 85, posZ = -75, rotY = -Math.PI / 2) {
+    const shopGroup = new THREE.Group();
+
+    const concreteMat = new THREE.MeshStandardMaterial({ color: 0x9aa0a6, roughness: 0.85 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x3c4043, roughness: 0.8 });
+    const glassMat = new THREE.MeshStandardMaterial({
+        color: 0x64b5f6,
+        emissive: 0x1a3a5c,
+        emissiveIntensity: 0.5,
+        roughness: 0.15,
+        metalness: 0.2
+    });
+    const redMat = new THREE.MeshStandardMaterial({ color: 0xc62828, roughness: 0.45 });
+    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf5f5f5, roughness: 0.4 });
+
+    // 1. Бетонный стилобат (фундамент со ступенькой)
+    const base = new THREE.Mesh(new THREE.BoxGeometry(28, 0.6, 18), darkMat);
+    base.position.y = 0.3;
+    shopGroup.add(base);
+
+    // 2. Первый этаж со стеклянными витринами и внутренним светом
+    const glassBox = new THREE.Mesh(new THREE.BoxGeometry(25.2, 4.2, 15.2), glassMat);
+    glassBox.position.set(0, 2.7, 0);
+    shopGroup.add(glassBox);
+
+    // Задняя глухая бетонная стена и боковые простенки
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(26, 4.4, 1.2), concreteMat);
+    backWall.position.set(0, 2.8, -7.2);
+    shopGroup.add(backWall);
+
+    // Колонны по периметру витрин (как на фото)
+    [-12.6, -6.3, 0, 6.3, 12.6].forEach(cx => {
+        const colFront = new THREE.Mesh(new THREE.BoxGeometry(0.65, 4.4, 0.65), concreteMat);
+        colFront.position.set(cx, 2.8, 7.6);
+        shopGroup.add(colFront);
+    });
+
+    // Входная группа (двери слева)
+    const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.2, 0.3), darkMat);
+    doorFrame.position.set(-9.4, 2.2, 7.65);
+    shopGroup.add(doorFrame);
+
+    // 3. Широкий бетонный козырёк-фриз второго яруса
+    const frieze = new THREE.Mesh(new THREE.BoxGeometry(26.8, 3.2, 16.6), concreteMat);
+    frieze.position.set(0, 6.4, 0);
+    shopGroup.add(frieze);
+
+    // 4. Вывеска «УНИВЕРСАМ» и два треугольных знака «У» на фасаде (через Canvas)
+    const signCanvas = document.createElement('canvas');
+    signCanvas.width = 1024;
+    signCanvas.height = 160;
+    const sCtx = signCanvas.getContext('2d');
+
+    // Два чёрных треугольника со знаком «У» слева
+    [130, 270].forEach(tx => {
+        sCtx.beginPath();
+        sCtx.moveTo(tx - 48, 22);
+        sCtx.lineTo(tx + 48, 22);
+        sCtx.lineTo(tx, 136);
+        sCtx.closePath();
+        sCtx.fillStyle = '#1f2328';
+        sCtx.fill();
+
+        sCtx.strokeStyle = '#e8eaed';
+        sCtx.lineWidth = 6;
+        sCtx.stroke();
+
+        sCtx.fillStyle = '#e8eaed';
+        sCtx.font = 'bold 54px Arial, sans-serif';
+        sCtx.textAlign = 'center';
+        sCtx.fillText('У', tx, 82);
+    });
+
+    // Объёмная тёмная надпись «УНИВЕРСАМ» справа
+    sCtx.fillStyle = '#181a1f';
+    sCtx.font = 'bold 68px Arial, sans-serif';
+    sCtx.textAlign = 'left';
+    sCtx.fillText('УНИВЕРСАМ', 390, 105);
+
+    const signTex = new THREE.CanvasTexture(signCanvas);
+    const signMat = new THREE.MeshBasicMaterial({ map: signTex, transparent: true });
+    const signPlane = new THREE.Mesh(new THREE.PlaneGeometry(25.5, 3.0), signMat);
+    signPlane.position.set(0, 6.4, 8.35);
+    shopGroup.add(signPlane);
+
+    // 5. Высокая красная стела с цифрой «60» на металлической ферме справа перед зданием
+    const towerX = 9.5;
+    const towerZ = 10.5;
+
+    // 4 красные опоры ферменной башни
+    [[-1.1, -1.1], [1.1, -1.1], [-1.1, 1.1], [1.1, 1.1]].forEach(([ox, oz]) => {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 8.5, 8), redMat);
+        leg.position.set(towerX + ox, 4.25, towerZ + oz);
+        shopGroup.add(leg);
+    });
+
+    // Горизонтальные перемычки фермы
+    [2.2, 4.4, 6.6].forEach(hy => {
+        const ring = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.14, 2.4), redMat);
+        ring.position.set(towerX, hy, towerZ);
+        shopGroup.add(ring);
+    });
+
+    // Красное цилиндрическое основание и верхний куб стелы
+    const drum = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.1, 2.2, 16), redMat);
+    drum.position.set(towerX, 9.4, towerZ);
+    shopGroup.add(drum);
+
+    const topCube = new THREE.Mesh(new THREE.BoxGeometry(3.8, 3.8, 3.8), redMat);
+    topCube.position.set(towerX, 12.3, towerZ);
+    shopGroup.add(topCube);
+
+    // Текстура «60» на гранях верхнего куба
+    const numCanvas = document.createElement('canvas');
+    numCanvas.width = 256;
+    numCanvas.height = 256;
+    const nCtx = numCanvas.getContext('2d');
+    nCtx.fillStyle = '#c62828';
+    nCtx.fillRect(0, 0, 256, 256);
+    nCtx.fillStyle = '#f5f5f5';
+    nCtx.font = 'bold 145px Impact, Arial Black, sans-serif';
+    nCtx.textAlign = 'center';
+    nCtx.textBaseline = 'middle';
+    nCtx.fillText('60', 128, 136);
+
+    const numTex = new THREE.CanvasTexture(numCanvas);
+    const numMat = new THREE.MeshStandardMaterial({ map: numTex, roughness: 0.4 });
+    const badgeFront = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.6), numMat);
+    badgeFront.position.set(towerX, 12.3, towerZ + 1.92);
+    shopGroup.add(badgeFront);
+
+    const badgeSide = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.6), numMat);
+    badgeSide.position.set(towerX - 1.92, 12.3, towerZ);
+    badgeSide.rotation.y = -Math.PI / 2;
+    shopGroup.add(badgeSide);
+
+    shopGroup.position.set(posX, 0, posZ);
+    shopGroup.rotation.y = rotY;
+    scene.add(shopGroup);
+}
+
+// Ставим в стороне от центра (x = 85, z = -75)
+createUniversam(85, -75, -Math.PI / 2);
+
 
 function animate(now) {
   requestAnimationFrame(animate);
