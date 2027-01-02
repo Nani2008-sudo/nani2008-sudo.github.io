@@ -6,6 +6,15 @@ const trayEl = document.getElementById('tray');
 const scoreEl = document.getElementById('score');
 const bestScoreEl = document.getElementById('bestScore');
 const gameOverModal = document.getElementById('gameOverModal');
+const placeSound = new Audio('./sounds/установления_блока_на_сетку.wav');
+const clearSound = new Audio('./sounds/разрушение_блоков.wav');
+const loseSound  = new Audio('./sounds/проигрыш.wav');
+
+function playSfx(audioObj) {
+  audioObj.currentTime = 0;
+  audioObj.play().catch(() => {});
+}
+
 
 // Яркая палитра объёмных блоков как в Block Blast
 const BLOCK_COLORS = [
@@ -178,12 +187,27 @@ function clearCompletedLines() {
   const totalCleared = fullRows.length + fullCols.length;
   if (totalCleared > 0) {
     score += totalCleared * 10 * totalCleared;
+    playSfx(clearSound);
   }
 }
 
+function canFitAnywhere(matrix) {
+  for (let r = 0; r < GRID_SIZE; r++) {
+    for (let c = 0; c < GRID_SIZE; c++) {
+      if (canPlace(matrix, r, c)) return true;
+    }
+  }
+  return false;
+}
+
 function spawnTrayPieces() {
+  const validShapes = SHAPES.filter(m => canFitAnywhere(m));
+  const pool = validShapes.length > 0 ? validShapes : SHAPES;
+
   for (let i = 0; i < 3; i++) {
-    const matrix = SHAPES[Math.floor(Math.random() * SHAPES.length)];
+    // Первые две фигуры гарантированно берём из тех, что помещаются на поле
+    const sourceList = (i < 2 && validShapes.length > 0) ? validShapes : pool;
+    const matrix = sourceList[Math.floor(Math.random() * sourceList.length)];
     const color = BLOCK_COLORS[Math.floor(Math.random() * BLOCK_COLORS.length)];
     trayPieces[i] = { matrix, color };
   }
@@ -304,6 +328,8 @@ window.addEventListener('pointerup', () => {
     score += blocksAdded;
     trayPieces[idx] = null;
     clearCompletedLines();
+    playSfx(placeSound);
+
 
     if (score > bestScore) {
       bestScore = score;
@@ -322,6 +348,7 @@ window.addEventListener('pointerup', () => {
       document.getElementById('finalScore').textContent = score;
       document.getElementById('finalBest').textContent = bestScore;
       gameOverModal.classList.remove('hidden');
+      playSfx(loseSound);
     }
   }
 
