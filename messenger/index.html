@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>OnlyText — Мессенджер</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Экран регистрации по Имени и @nickname -->
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <a href="../index.html" class="back-link">← На главный сайт</a>
+      <h1>💬 OnlyText</h1>
+      <p>Только текстовые сообщения и смайлики. Без фото, файлов и лишнего шума.</p>
+
+      <label>Твоё имя</label>
+      <input type="text" id="displayNameInput" placeholder="Например: Алексей" maxlength="20" />
+
+      <label>Уникальный Nickname</label>
+      <input type="text" id="nicknameInput" placeholder="Например: username" maxlength="18" />
+
+      <div id="authError" class="error-text"></div>
+      <button type="button" id="loginBtn" class="primary-btn">Войти в OnlyText</button>
+    </div>
+  </div>
+
+  <!-- Основной экран мессенджера -->
+  <div id="appScreen" class="app-screen hidden">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <a href="../index.html" class="mini-back" title="На сайт">←</a>
+        <div class="my-profile">
+          <div class="my-name" id="myDisplayName">Имя</div>
+          <div class="my-nick" id="myNickname">@nick</div>
+        </div>
+        <button type="button" id="logoutBtn" class="icon-btn" title="Сменить ник">🚪</button>
+      </div>
+
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Найти друга по @nickname..." />
+        <button type="button" id="searchBtn">Найти</button>
+      </div>
+      <div id="searchResult" class="search-result"></div>
+
+      <div class="contacts-title">Мои диалоги</div>
+      <div id="contactsList" class="contacts-list"></div>
+    </aside>
+
+    <main class="chat-area" id="chatArea">
+      <div class="chat-header">
+        <button type="button" id="mobileBackBtn" class="mobile-back">◀</button>
+        <div>
+          <div class="chat-peer-name" id="chatPeerName">Выбери друга</div>
+          <div class="chat-peer-nick" id="chatPeerNick">Найди собеседника по @nickname слева</div>
+        </div>
+      </div>
+
+      <div id="messagesBox" class="messages-box">
+        <div class="empty-chat">Введи @nickname друга в поиске, чтобы начать переписку 💬</div>
+      </div>
+
+      <!-- Панель быстрых смайликов -->
+      <div class="emoji-bar" id="emojiBar">
+        <button type="button" class="emoji-btn">🤐</button>
+        <button type="button" class="emoji-btn">😇</button>
+        <button type="button" class="emoji-btn">🥰</button>
+        <button type="button" class="emoji-btn">🔥</button>
+        <button type="button" class="emoji-btn">🌙</button>
+        <button type="button" class="emoji-btn">😃</button>
+        <button type="button" class="emoji-btn">😄</button>
+      </div>
+
+      <form id="sendForm" class="input-bar">
+        <input type="text" id="msgInput" placeholder="Напиши сообщение..." autocomplete="off" maxlength="400" disabled />
+        <button type="submit" id="sendBtn" disabled>➤</button>
+      </form>
+    </main>
+  </div>
+
+  <!-- Скрипт сначала грузит Gun.js, а затем запускает script.js -->
+  <script>
+    const gunScript = document.createElement('script');
+    gunScript.src = ['https:/', 'cdn.jsdelivr.net', 'npm', 'gun', 'gun.js'].join('/');
+    gunScript.onload = () => {
+      const appScript = document.createElement('script');
+      appScript.src = 'script.js';
+      document.body.appendChild(appScript);
+    };
+    document.body.appendChild(gunScript);
+  </script>
+</body>
+</html>
